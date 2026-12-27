@@ -77,7 +77,26 @@ Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + P
 builder.Services.AddApplicationCrosscutting(typeof(SomeCommand).Assembly);
 ```
 
-Registers MediatR from the given assembly plus two open pipeline behaviors — `ValidationPipelineBehavior` (runs every `IValidator<TRequest>` and throws `CustomValidationException` on failure) and `RequestResponseLoggingBehavior` — then FluentValidation validators and Mapster mappings from the same assembly.
+Registers MediatR internally from the given assembly plus two open pipeline behaviors — `ValidationPipelineBehavior` (runs every `IValidator<TRequest>` and throws `CustomValidationException` on failure) and `RequestResponseLoggingBehavior` — then FluentValidation validators and Mapster mappings from the same assembly.
+
+It also registers application-facing buses: `ICommandBus`, `IQueryBus`, and `IEventBus`. Your application code should depend on these interfaces; MediatR implementations remain encapsulated in `Crosscutting.Application.Messaging.MediatR`.
+
+Concrete commands and queries must implement both the application abstraction and MediatR request contract while MediatR remains the internal engine:
+
+```csharp
+public sealed record CreateOrderCommand(Guid CustomerId) : ICommand<Guid>, IRequest<Guid>;
+
+public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Guid>
+{
+    public Task<Guid> Handle(CreateOrderCommand request, CancellationToken ct)
+        => Task.FromResult(Guid.NewGuid());
+}
+
+// Application/service code
+Guid id = await commandBus.SendAsync(new CreateOrderCommand(customerId), ct);
+```
+
+Events can implement `IEvent` and `INotification` and are published through `IEventBus`.
 
 ### 4. Persistence — `ConfigurePersistenceLayer`
 

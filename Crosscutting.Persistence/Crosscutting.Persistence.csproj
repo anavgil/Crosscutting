@@ -7,6 +7,10 @@
     <PackageId>ang-$(AssemblyName)</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <Title>Crosscutting.Persistence</Title>
+    <Description>EF Core repository, unit of work and specification implementation</Description>
+    <RepositoryUrl>https://github.com/anavgil/Crosscutting.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
   <ItemGroup>

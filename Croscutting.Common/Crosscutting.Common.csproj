@@ -7,6 +7,10 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageId>ang-$(AssemblyName)</PackageId>
+    <Title>Crosscutting.Common</Title>
+    <Description>Shared configuration, bindings and exception primitives</Description>
+    <RepositoryUrl>https://github.com/anavgil/Crosscutting.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
   <ItemGroup>

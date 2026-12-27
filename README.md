@@ -105,7 +105,21 @@ var redis = builder.Configuration.GetSection("redis").Get<RedisSettingsBinder>()
 builder.Services.AddCache(Options.Create(redis));
 ```
 
-Provides `ICacheService` (`SetAsync`, `TryGetValueAsync`, `RemoveKeyAsync`, …). With `UseRedis = false` (the default) it silently falls back to an in-memory `IDistributedCache`.
+Provides `ICacheService` using **Hybrid Cache** (`GetOrCreateAsync`, `SetAsync`, `RemoveAsync`, `RemoveByTagAsync`) with stampede protection, a local memory tier and an optional Redis distributed tier. With `UseRedis = false` (the default) it falls back to an in-memory distributed cache.
+
+```csharp
+var value = await cache.GetOrCreateAsync(
+    "products:123",
+    ct => LoadProductAsync(123, ct),
+    new HybridCacheEntryOptions
+    {
+        Expiration = TimeSpan.FromMinutes(10),
+        LocalCacheExpiration = TimeSpan.FromMinutes(2)
+    },
+    tags: ["products"]);
+
+await cache.RemoveByTagAsync("products");
+```
 
 ### 6. Middleware and endpoints
 

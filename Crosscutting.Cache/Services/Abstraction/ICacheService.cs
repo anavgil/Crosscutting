@@ -1,13 +1,24 @@
-﻿using Microsoft.Extensions.Caching.Distributed;
+﻿using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Crosscutting.Cache.Services.Abstraction;
 
 public interface ICacheService
 {
-    Task SetAsync<T>(string key, T value, DistributedCacheEntryOptions options);
-    void Set<T>(string key, T value, DistributedCacheEntryOptions options);
-    Task<T> TryGetValueAsync<T>(string key, CancellationToken ct = default);
-    bool TryGetValue<T>(string key, out T value);
-    void RemoveKey(string key);
-    Task RemoveKeyAsync(string key);
+    ValueTask<T> GetOrCreateAsync<T>(
+        string key,
+        Func<CancellationToken, ValueTask<T>> factory,
+        HybridCacheEntryOptions? options = null,
+        IEnumerable<string>? tags = null,
+        CancellationToken ct = default);
+
+    ValueTask SetAsync<T>(
+        string key,
+        T value,
+        HybridCacheEntryOptions? options = null,
+        IEnumerable<string>? tags = null,
+        CancellationToken ct = default);
+
+    ValueTask RemoveAsync(string key, CancellationToken ct = default);
+
+    ValueTask RemoveByTagAsync(string tag, CancellationToken ct = default);
 }

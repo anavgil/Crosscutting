@@ -1,4 +1,6 @@
-﻿using Crosscutting.Persistence.Abstractions.Repositories;
+﻿#nullable enable
+
+using Crosscutting.Persistence.Abstractions.Repositories;
 using Crosscutting.Persistence.Abstractions.Specifications;
 using Crosscutting.Persistence.Extensions;
 using Crosscutting.Persistence.Specifications;
@@ -47,9 +49,9 @@ public class Repository<TEntity, TContext> : IRepository<TEntity>
         DbSet.RemoveRange(entities);
     }
 
-    public async Task<IReadOnlyList<TEntity>> GetAsync(Expression<Func<TEntity, bool>> filter = null,
-                                                        Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy = null,
-                                                        List<Expression<Func<TEntity, object>>> includes = null,
+    public async Task<IReadOnlyList<TEntity>> GetAsync(Expression<Func<TEntity, bool>>? filter = null,
+                                                        Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,
+                                                        List<Expression<Func<TEntity, object>>>? includes = null,
                                                         bool disableTracking = true, CancellationToken ct = default)
     {
         IQueryable<TEntity> query = DbSet;
@@ -70,13 +72,19 @@ public class Repository<TEntity, TContext> : IRepository<TEntity>
         return await query.ToListAsync(ct);
     }
 
-    public async Task<IPaginate<TEntity>> GetPaginatedAsync(Expression<Func<TEntity, bool>> filter = null,
-                                Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> orderBy = null,
-                                List<Expression<Func<TEntity, object>>> includes = null,
-                                int index = 0, int size = PAGINATION_SIZE,
+    public async Task<IPaginate<TEntity>> GetPaginatedAsync(Expression<Func<TEntity, bool>>? filter = null,
+                                Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,
+                                List<Expression<Func<TEntity, object>>>? includes = null,
+                                int index = 1, int size = PAGINATION_SIZE,
                                 bool disableTracking = true,
                                 CancellationToken ct = default)
     {
+        if (index < 1)
+            throw new ArgumentOutOfRangeException(nameof(index), index, "Page index must be 1 or greater.");
+
+        if (size < 1)
+            throw new ArgumentOutOfRangeException(nameof(size), size, "Page size must be 1 or greater.");
+
         IQueryable<TEntity> query = DbSet;
 
         if (disableTracking) query = query.AsNoTracking();
@@ -91,14 +99,14 @@ public class Repository<TEntity, TContext> : IRepository<TEntity>
         return await query.ToPagedListAsync(index, size, ct);
     }
 
-    public TEntity GetSingle(Expression<Func<TEntity, bool>> condition)
+    public TEntity? GetSingle(Expression<Func<TEntity, bool>> condition)
     {
         ArgumentNullException.ThrowIfNull(condition);
 
         return DbSet.SingleOrDefault(condition);
     }
 
-    public async Task<TEntity> GetSingleAsync(Expression<Func<TEntity, bool>> condition, CancellationToken ct)
+    public async Task<TEntity?> GetSingleAsync(Expression<Func<TEntity, bool>> condition, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(condition);
 
@@ -117,9 +125,21 @@ public class Repository<TEntity, TContext> : IRepository<TEntity>
         DbSet.UpdateRange(entities);
     }
 
+    [Obsolete("Use the FormattableString overload to prevent SQL injection and pass parameters safely.")]
     public async Task<IEnumerable<TObject>> GetSQLQueryResult<TObject>(string query, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+
         var querySQL = await _context.Database.SqlQuery<TObject>($"{query}").ToListAsync(ct);
+
+        return querySQL;
+    }
+
+    public async Task<IEnumerable<TObject>> GetSQLQueryResult<TObject>(FormattableString query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        var querySQL = await _context.Database.SqlQuery<TObject>(query).ToListAsync(ct);
 
         return querySQL;
     }

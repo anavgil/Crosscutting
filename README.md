@@ -93,11 +93,14 @@ Resolves a scoped `IUnitOfWork` → `GetRepository<TEntity>()` → `IRepository<
 Entity configuration base class (in `Crosscutting.Domain`):
 
 ```csharp
-public class ProductConfiguration : ConfigurationEntityBase<Product>   // maps the "Id" key
+public class ProductConfiguration : ConfigurationEntityBase<Product>
 {
+    protected override string[] KeyPropertyNames => [nameof(Product.Id)];
     public override void AppendConfig(EntityTypeBuilder<Product> builder) { ... }
 }
 ```
+
+For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are parameterized. The string overload is obsolete.
 
 ### 5. Cache — `AddCache`
 

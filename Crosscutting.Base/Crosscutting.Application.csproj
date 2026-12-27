@@ -9,6 +9,8 @@
     <RepositoryUrl>https://github.com/anavgil/Crosscutting.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageId>ang-$(AssemblyName)</PackageId>
+    <Title>Crosscutting.Application</Title>
+    <Description>MediatR, FluentValidation and Mapster application crosscutting</Description>
   </PropertyGroup>
 
   <ItemGroup>

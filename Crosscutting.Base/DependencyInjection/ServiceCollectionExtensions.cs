@@ -1,4 +1,6 @@
 ﻿using Crosscutting.Application.Behaviours;
+using Crosscutting.Application.Messaging;
+using Crosscutting.Application.Messaging.MediatR;
 using FluentValidation;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +21,10 @@ public static class ServiceCollectionExtensions
         services.AddValidatorsFromAssembly(configurationAssembly)
                 .AddMapsterConfiguration(configurationAssembly)
                 .AddMapster();
+
+        services.AddScoped<ICommandBus, MediatRCommandBus>();
+        services.AddScoped<IQueryBus, MediatRQueryBus>();
+        services.AddScoped<IEventBus, MediatREventBus>();
 
         return services;
     }

@@ -25,8 +25,9 @@ Published from this repository (package id = `ang-<assembly>`):
 | `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, middlewares, endpoints, observability |
 | `ang-Crosscutting.Persistence` | `Crosscutting.Persistence/` | Repository, unit of work, specifications, pagination |
 | `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
+| `ang-Crosscutting.Cache` | `Crosscutting.Cache/` | Hybrid Cache (`GetOrCreateAsync`, Set/Get/Remove, Redis or in-memory L2) |
 
-`Crosscutting.Cache`, `Crosscutting.Domain` and the (empty) `Crosscutting.Notifications*` projects are part of the solution but are **not** published to NuGet.
+`Crosscutting.Domain` and the (empty) `Crosscutting.Notifications*` projects are part of the solution but are **not** published to NuGet.
 
 ## Requirements
 
@@ -148,7 +149,7 @@ dotnet build Crosscutting.sln              # gate: 0 errors, 0 warnings (NU1902/
 dotnet build Crosscutting.sln -c Release   # required before publishing
 ```
 
-- Five GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
+- Six GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.
 
 ## Notable version pins

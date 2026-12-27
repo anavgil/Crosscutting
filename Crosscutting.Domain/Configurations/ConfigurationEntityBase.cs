@@ -8,7 +8,7 @@ public abstract class ConfigurationEntityBase<T> : IEntityTypeConfiguration<T>
 {
     public void Configure(EntityTypeBuilder<T> builder)
     {
-        builder.HasKey(x => x.Id);
+        builder.HasKey("Id");
 
         AppendConfig(builder);
     }

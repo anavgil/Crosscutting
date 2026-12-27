@@ -1,49 +1,49 @@
-﻿using Crosscutting.Cache.Extensions;
-using Crosscutting.Cache.Services.Abstraction;
-using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Logging;
+﻿using Crosscutting.Cache.Services.Abstraction;
+using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Crosscutting.Cache.Services.Implementation;
 
-
-public class CacheService : ICacheService
+public sealed class HybridCacheService(HybridCache cache) : ICacheService
 {
-    private readonly IDistributedCache _cache;
-    private readonly ILogger<CacheService> _logger;
-
-    public CacheService(IDistributedCache cache, ILogger<CacheService> logger)
+    public async ValueTask<T> GetOrCreateAsync<T>(
+        string key,
+        Func<CancellationToken, ValueTask<T>> factory,
+        HybridCacheEntryOptions? options = null,
+        IEnumerable<string>? tags = null,
+        CancellationToken ct = default)
     {
-        _logger = logger;
-        _cache = cache;
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentNullException.ThrowIfNull(factory);
+
+        return await cache.GetOrCreateAsync(
+            key,
+            factory,
+            options,
+            tags,
+            ct);
     }
 
-    public async Task SetAsync<T>(string key, T value, DistributedCacheEntryOptions options)
+    public async ValueTask SetAsync<T>(
+        string key,
+        T value,
+        HybridCacheEntryOptions? options = null,
+        IEnumerable<string>? tags = null,
+        CancellationToken ct = default)
     {
-        await _cache.SetAsync(key, value, options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+
+        await cache.SetAsync(key, value, options, tags, ct);
     }
 
-    public void Set<T>(string key, T value, DistributedCacheEntryOptions options)
+    public async ValueTask RemoveAsync(string key, CancellationToken ct = default)
     {
-        _cache.Set(key, value, options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        await cache.RemoveAsync(key, ct);
     }
 
-    public async Task<T> TryGetValueAsync<T>(string key, CancellationToken ct = default)
+    public async ValueTask RemoveByTagAsync(string tag, CancellationToken ct = default)
     {
-        return await _cache.TryGetValueAsync<T>(key, ct);
-    }
-
-    public bool TryGetValue<T>(string key, out T value)
-    {
-        return _cache.TryGetValue(key, out value);
-    }
-
-    public void RemoveKey(string key)
-    {
-        _cache.Remove(key);
-    }
-
-    public async Task RemoveKeyAsync(string key)
-    {
-        await _cache.RemoveAsync(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(tag);
+        await cache.RemoveByTagAsync(tag, ct);
     }
 }

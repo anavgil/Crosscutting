@@ -24,6 +24,7 @@
   - `KubernetesClient 17.0.14` + `YamlDotNet 18.1.2` (HealthChecks.UI 9.0.0 drags vulnerable 15.0.1/16.3.0)
   - `System.Text.Json 11.0.1` (Serilog.Settings.Configuration → DependencyModel 11.0.0 drags vulnerable 11.0.0)
 - `Serilog.Enrichers.Span 3.1.0`, `FluentResults 4.0.0` are already the latest versions.
+- Hybrid Cache uses `Microsoft.Extensions.Caching.Hybrid 10.0.0` (the GA net10 package line); do not replace it with 10.0.16, which is not a package version in that package.
 
 ## Naming traps — do not "fix" or rename
 

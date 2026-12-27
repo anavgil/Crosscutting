@@ -11,8 +11,8 @@
 
 ## CI (real, under `.github/workflows/`)
 
-- 5 workflows (Common, Application/Base, Api, Persistence, Persistence.Abstractions): `restore → build → pack → nuget push` with `dotnet-version: 10.0.x`. If you bump the TFM, update these too or main breaks.
-- They publish to NuGet only on tags `v*` (version from `battila7/get-version-action`, key `NUGET_APIKEY`). The `paths:` filters are dead patterns (e.g. `Crosscutting.Common` never matches dir `Croscutting.Common/`) — pre-existing, left as-is; changing them would alter publish triggers.
+- 5 workflows (Common, Application/Base, Api, Persistence, Persistence.Abstractions): `dotnet-version: 10.0.x` (keep in sync with the TFM), `restore → build` on every push to `main` touching their `paths:` (project dir + direct dependencies, e.g. Api also rebuilds when Common changes). `Get Version → pack → nuget push` are gated with `if: startsWith(github.ref, 'refs/tags/')` — **NuGet only receives packages from tags `v*`** (version from `battila7/get-version-action`, key `NUGET_APIKEY`).
+- Keep `paths:` in sync with real directories (note `Croscutting.Common` misspelling) — a wrong pattern silently disables push validation (the old `Crosscutting.Common` pattern never matched and no push ever built).
 - Root `GitAction-pipeline.yml` is a 0-byte leftover, not a workflow — ignore it.
 
 ## Package versions — deliberate pins, do not "clean up"

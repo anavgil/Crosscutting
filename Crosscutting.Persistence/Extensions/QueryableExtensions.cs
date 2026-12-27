@@ -7,12 +7,21 @@ namespace Crosscutting.Persistence.Extensions;
 
 public static class QueryableExtensions
 {
+    /// <summary>Converts a query to a 1-based page.</summary>
     public static async Task<Paginate<TEntity>> ToPagedListAsync<TEntity>(
-    this IQueryable<TEntity> source,
-    int page,
-    int pageSize,
-    CancellationToken token = default) where TEntity : class, new()
+        this IQueryable<TEntity> source,
+        int page,
+        int pageSize,
+        CancellationToken token = default) where TEntity : class, new()
     {
+        ArgumentNullException.ThrowIfNull(source);
+
+        if (page < 1)
+            throw new ArgumentOutOfRangeException(nameof(page), page, "Page number must be 1 or greater.");
+
+        if (pageSize < 1)
+            throw new ArgumentOutOfRangeException(nameof(pageSize), pageSize, "Page size must be 1 or greater.");
+
         var count = await source.CountAsync(token);
         if (count > 0)
         {
@@ -24,7 +33,7 @@ public static class QueryableExtensions
             return new Paginate<TEntity>(items, count, page, pageSize);
         }
 
-        return new([], 0, 0, 0);
+        return new([], 0, page, pageSize);
     }
 
     private static readonly MethodInfo ContainsGenericMethod = typeof(Enumerable)

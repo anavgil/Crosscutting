@@ -4,12 +4,12 @@ namespace Crosscutting.Persistence.Abstractions.Specifications;
 
 public abstract class Specification<TEntity> : ISpecification<TEntity> where TEntity : class
 {
-    public Expression<Func<TEntity, bool>> Criteria { get; }
+    public Expression<Func<TEntity, bool>>? Criteria { get; }
     public List<Expression<Func<TEntity, object>>> Includes { get; } = [];
     public List<string> IncludeStrings { get; } = [];
-    public Expression<Func<TEntity, object>> OrderBy { get; private set; }
-    public Expression<Func<TEntity, object>> OrderByDescending { get; private set; }
-    public Expression<Func<TEntity, object>> GroupBy { get; private set; }
+    public Expression<Func<TEntity, object>>? OrderBy { get; private set; }
+    public Expression<Func<TEntity, object>>? OrderByDescending { get; private set; }
+    public Expression<Func<TEntity, object>>? GroupBy { get; private set; }
 
     public int Take { get; private set; }
     public int Skip { get; private set; }

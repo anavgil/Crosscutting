@@ -13,6 +13,7 @@ public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, IDisposable
 
     public async Task CompleteAsync(CancellationToken cancellationToken = default)
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -37,10 +38,10 @@ public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, IDisposable
 
     public IRepository<TEntity> GetRepository<TEntity>() where TEntity : class, new()
     {
-        if (repositories.ContainsKey(typeof(TEntity)))
-        {
-            return (IRepository<TEntity>)repositories[typeof(TEntity)];
-        }
+        ObjectDisposedException.ThrowIf(disposed, this);
+
+        if (repositories.TryGetValue(typeof(TEntity), out var cachedRepository))
+            return (IRepository<TEntity>)cachedRepository;
 
         var repository = new Repository<TEntity, TContext>(context);
         repositories.Add(typeof(TEntity), repository);
@@ -49,12 +50,18 @@ public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, IDisposable
 
     public void Rollback()
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
+
         foreach (var entry in context.ChangeTracker.Entries())
         {
             switch (entry.State)
             {
                 case EntityState.Added:
                     entry.State = EntityState.Detached;
+                    break;
+                case EntityState.Modified:
+                case EntityState.Deleted:
+                    entry.State = EntityState.Unchanged;
                     break;
             }
         }

@@ -1,2 +1,148 @@
 # Crosscutting
-Solution for crosscutting concerns
+
+Shared crosscutting concerns for the `ang-*` services, as a set of **.NET 10** class libraries (`net10.0`, migrated from .NET 8 in December 2026):
+
+- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, security headers, CORS, antiforgery, rate limiting, health checks (`/health`, `/health-ui`), API versioning (Asp.Versioning) and OpenTelemetry traces/metrics exported to an OTLP collector.
+- **Application pipeline** — MediatR with validation and request/response logging pipeline behaviors, FluentValidation and Mapster wired through DI.
+- **Persistence** — generic repository, unit of work and specification pattern on top of Entity Framework Core.
+- **Cache** — `ICacheService` over StackExchange.Redis, with an in-memory fallback.
+- **Configuration** — binders for `GlobalSettings`, Serilog, exceptions and Redis, plus `CustomValidationException`.
+
+There is no runnable app in this repository: the libraries are consumed through the DI / application-builder extensions below.
+
+[![NuGet](https://img.shields.io/nuget/v/ang-Crosscutting.Common.svg)](https://www.nuget.org/packages/ang-Crosscutting.Common/)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
+
+## NuGet packages
+
+Published from this repository (package id = `ang-<assembly>`):
+
+| Package | Project | Contents |
+|---|---|---|
+| `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, `CustomValidationException` |
+| `ang-Crosscutting.Application` | `Crosscutting.Base/` | MediatR behaviors, FluentValidation, Mapster, API messages/DTOs |
+| `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, middlewares, endpoints, observability |
+| `ang-Crosscutting.Persistence` | `Crosscutting.Persistence/` | Repository, unit of work, specifications, pagination |
+| `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
+
+`Crosscutting.Cache`, `Crosscutting.Domain` and the (empty) `Crosscutting.Notifications*` projects are part of the solution but are **not** published to NuGet.
+
+## Requirements
+
+- .NET 10 SDK to build; consumers target `net10.0`.
+- Optional at runtime: Redis (if `RedisSettingsBinder.UseRedis = true`) and an OpenTelemetry collector on gRPC `:4317` (if `UseOpenTelemetry`).
+- Referencing `ang-Crosscutting.Api` pulls in the ASP.NET Core shared framework via an explicit `FrameworkReference`.
+
+## Usage
+
+### 1. Logging (host)
+
+```csharp
+Host.CreateDefaultBuilder()
+    .UseCrosscuttingLogging()   // Serilog configured from the "Serilog" section + trace/span enrichment
+    .ConfigureServices((ctx, services) => { ... });
+```
+
+`UseCrosscuttingLoggingWithOPT(configuration)` additionally exports every log to the OTLP collector (`{CollectorUrl}/v1/logs`) with `TraceId`/`SpanId` fields and `service.name` resource attribute.
+
+### 2. Services — `AddCrosscuttingApi`
+
+```csharp
+builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
+{
+    settings.SetRateLimit().SetHealthChecks().SetOpenTelemetry().SetApiVersioning();
+});
+```
+
+| `GlobalSettings` flag | What it adds |
+|---|---|
+| `SetRateLimit()` | Fixed-window rate limiter (4 requests / 12 s, queue of 2) and `429` responses with `Retry-After` |
+| `SetHealthChecks()` | `/health` (JSON body via the HealthChecks UI writer) and `/health-ui` dashboard; registers the `api_status` check |
+| `SetOpenTelemetry()` | Traces + metrics exported over OTLP/gRPC (`ObservabilityOptions.CollectorUrl`, default `http://localhost:4317`), with ASP.NET Core and HttpClient instrumentation |
+| `SetApiVersioning()` | Asp.Versioning with URL-segment and `X-Api-Version` header readers, versions reported through the API explorer |
+
+Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`), routing and CORS (any origin).
+
+> ⚠️ `SetOpenTelemetry()` reads the `ObservabilityOptions` section with `GetRequiredSection` — it **throws** if the section is missing:
+>
+> ```json
+> { "ObservabilityOptions": { "ServiceName": "my-service", "CollectorUrl": "http://localhost:4317" } }
+> ```
+
+### 3. Application pipeline — `AddApplicationCrosscutting`
+
+```csharp
+builder.Services.AddApplicationCrosscutting(typeof(SomeCommand).Assembly);
+```
+
+Registers MediatR from the given assembly plus two open pipeline behaviors — `ValidationPipelineBehavior` (runs every `IValidator<TRequest>` and throws `CustomValidationException` on failure) and `RequestResponseLoggingBehavior` — then FluentValidation validators and Mapster mappings from the same assembly.
+
+### 4. Persistence — `ConfigurePersistenceLayer`
+
+```csharp
+builder.Services.AddDbContext<MyDbContext>(...);
+builder.Services.ConfigurePersistenceLayer<MyDbContext>();   // two-context overload also available
+```
+
+Resolves a scoped `IUnitOfWork` → `GetRepository<TEntity>()` → `IRepository<TEntity>` with `GetAsync`, `GetPaginatedAsync`, `GetSingle(Async)`, `Add`/`Update`/`Delete` and `FindWithSpecificationPattern(ISpecification<TEntity>)`, plus `QueryableExtensions.ToPagedListAsync(page, pageSize)`.
+
+> The page number is **1-based**: `ToPagedListAsync` computes `Skip((page - 1) * pageSize)`, so passing `0` would throw.
+
+Entity configuration base class (in `Crosscutting.Domain`):
+
+```csharp
+public class ProductConfiguration : ConfigurationEntityBase<Product>   // maps the "Id" key
+{
+    public override void AppendConfig(EntityTypeBuilder<Product> builder) { ... }
+}
+```
+
+### 5. Cache — `AddCache`
+
+```csharp
+var redis = builder.Configuration.GetSection("redis").Get<RedisSettingsBinder>();
+builder.Services.AddCache(Options.Create(redis));
+```
+
+Provides `ICacheService` (`SetAsync`, `TryGetValueAsync`, `RemoveKeyAsync`, …). With `UseRedis = false` (the default) it silently falls back to an in-memory `IDistributedCache`.
+
+### 6. Middleware and endpoints
+
+```csharp
+app.UseCrosscuttingApi(settings => { ... });
+// Serilog request logging, exception handler, optional rate limiter / health checks,
+// and the security middleware: X-Frame-Options, nosniff, XSS protection, Referrer-Policy,
+// no-store Cache-Control, CSP (report-only) and removal of Server / X-Powered-By headers
+
+app.MapEndpoints();   // maps every registered IEndpoint (optionally into a RouteGroupBuilder)
+```
+
+## Solution layout
+
+| Directory | Assembly | Notes |
+|---|---|---|
+| `Croscutting.Common/` | `Crosscutting.Common` | Directory name is misspelled on purpose — renaming breaks CI `PROJECT_PATH` and `ProjectReference` paths |
+| `Crosscutting.Base/` | `Crosscutting.Application` | Directory and assembly names intentionally differ |
+| `Crosscutting.Api/` | `Crosscutting.Api` | `Microsoft.NET.Sdk` + explicit `FrameworkReference: Microsoft.AspNetCore.App` |
+| `Crosscutting.Cache/`, `Crosscutting.Domain/`, `Crosscutting.Persistence*/`, `Crosscutting.Notifications*/` | same as directory | `Notifications*` are empty placeholders |
+
+## Building, CI and releases
+
+```bash
+dotnet build Crosscutting.sln              # gate: 0 errors, 0 warnings (NU1902/NU1903 count as regressions)
+dotnet build Crosscutting.sln -c Release   # required before publishing
+```
+
+- Five GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
+- Packages are published to NuGet **only from tags `v*`**: the version comes from the tag and the push uses the `NUGET_APIKEY` secret.
+
+## Notable version pins
+
+- Platform packages (`Microsoft.Extensions.*`, EF Core) stay on the **10.0.x** line — 11.x is the .NET 11 line, not a drop-in upgrade.
+- **MediatR is pinned to 12.5.0**: from 13.0.0 it moved to a commercial license (LuckyPennySoftware, license key required at runtime); 12.5.0 is Apache-2.0.
+- `KubernetesClient`, `YamlDotNet` and `System.Text.Json` are pinned in `Crosscutting.Api` to versions that fix known advisories (NU1902/NU1903) — do not "clean them up" without checking.
+
+## License
+
+GPL-3.0 — see [LICENSE](LICENSE).

@@ -56,6 +56,7 @@ Common is the root of everything that has references — keep it dependency-ligh
 
 - `Nullable` is inconsistent: `enable` in `Crosscutting.Application`, `Crosscutting.Domain`, `Crosscutting.Notifications.Abstractions`; `disable` everywhere else. Match the project you are editing; do not normalize repo-wide.
 - `Crosscutting.Application.csproj` excludes `Extensions\**` from compilation — files placed in `Crosscutting.Base/Extensions/` are silently never built.
+- Application code must use `ICommandBus`, `IQueryBus`, and `IEventBus` from `Crosscutting.Application.Messaging`. Direct `IMediator`, `IPublisher`, `IRequest<>`, or `INotification` usage belongs only in `Crosscutting.Base/Messaging/MediatR/`.
 - NuGet packages are prefixed `PackageId = ang-$(AssemblyName)` (→ `ang-Crosscutting.Common`, …), set in Api, Application, Cache, Common, Persistence, Persistence.Abstractions — exactly the projects CI publishes. Those projects embed the root `..\LICENSE` and `..\README.md`, so do not move or rename them.
 - `Crosscutting.Api` is `Microsoft.NET.Sdk` (not Web) but uses ASP.NET Core types via an **explicit** `<FrameworkReference Include="Microsoft.AspNetCore.App" />` — keep it, it is not redundant.
 - This directory is a real git clone of `https://github.com/anavgil/Crosscutting.git` (it was previously a copy without `.git`/`.gitignore`/`.github`). Work on a branch; `bin/`/`obj/` are gitignored — never edit generated files there.

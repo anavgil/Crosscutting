@@ -81,22 +81,55 @@ Registers MediatR internally from the given assembly plus two open pipeline beha
 
 It also registers application-facing buses: `ICommandBus`, `IQueryBus`, and `IEventBus`. Your application code should depend on these interfaces; MediatR implementations remain encapsulated in `Crosscutting.Application.Messaging.MediatR`.
 
-Concrete commands and queries must implement both the application abstraction and MediatR request contract while MediatR remains the internal engine:
+Concrete commands, queries and events must implement their crosscutting abstraction and, while MediatR remains the internal engine, also implement the corresponding MediatR contract:
 
 ```csharp
-public sealed record CreateOrderCommand(Guid CustomerId) : ICommand<Guid>, IRequest<Guid>;
+// Command
+public sealed record CreateOrderCommand(Guid CustomerId)
+    : ICommand<Guid>, IRequest<Guid>;
 
-public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Guid>
+public sealed class CreateOrderHandler
+    : IRequestHandler<CreateOrderCommand, Guid>
 {
     public Task<Guid> Handle(CreateOrderCommand request, CancellationToken ct)
         => Task.FromResult(Guid.NewGuid());
 }
 
+// Query
+public sealed record GetOrderQuery(Guid Id)
+    : IQuery<OrderDto>, IRequest<OrderDto>;
+
+public sealed class GetOrderQueryHandler
+    : IRequestHandler<GetOrderQuery, OrderDto>
+{
+    public Task<OrderDto> Handle(GetOrderQuery request, CancellationToken ct)
+        => LoadOrderAsync(request.Id, ct);
+}
+
+// Event
+public sealed record OrderCreatedEvent(Guid Id)
+    : IEvent, INotification;
+
+public sealed class OrderCreatedHandler
+    : INotificationHandler<OrderCreatedEvent>
+{
+    public Task Handle(OrderCreatedEvent notification, CancellationToken ct)
+        => Task.CompletedTask;
+}
+
 // Application/service code
 Guid id = await commandBus.SendAsync(new CreateOrderCommand(customerId), ct);
+OrderDto order = await queryBus.SendAsync(new GetOrderQuery(id), ct);
+await eventBus.PublishAsync(new OrderCreatedEvent(id), ct);
 ```
 
-Events can implement `IEvent` and `INotification` and are published through `IEventBus`.
+### Messaging rules
+
+- Application/business code must inject `ICommandBus`, `IQueryBus`, or `IEventBus`; direct `IMediator`/`IPublisher` usage is an infrastructure leak.
+- The cancellation token is propagated through the bus and MediatR pipeline.
+- Validation failures throw `CustomValidationException` through `ValidationPipelineBehavior`; other handler exceptions are not translated automatically.
+- MediatR is currently an internal implementation detail. Replacing it does not require changing command/query/event call sites, but concrete adapters and handlers must be migrated together.
+- `IEventBus.PublishAsync(IEnumerable<IEvent>, ...)` publishes events sequentially; it does not imply an atomic transaction.
 
 ### 4. Persistence — `ConfigurePersistenceLayer`
 

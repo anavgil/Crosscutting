@@ -26,9 +26,9 @@ jobs:
       contents: read
       id-token: write
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Restore dependencies
@@ -38,13 +38,16 @@ jobs:
     - name: 'Get Version'
       if: startsWith(github.ref, 'refs/tags/')
       id: version
-      uses: battila7/get-version-action@v2
+      shell: bash
+      run: |
+        ref_name="${GITHUB_REF_NAME}"
+        echo "version-without-v=${ref_name#v}" >> "${GITHUB_OUTPUT}"
     - name: pack nuget packages
       if: startsWith(github.ref, 'refs/tags/')
       run: dotnet pack ${{ env.PROJECT_PATH }} --output ${{ env.PACKAGE_OUTPUT_DIRECTORY}} --no-restore --no-build -p:PackageVersion=${{ steps.version.outputs.version-without-v }}
     - name: NuGet login (OIDC -> temp API key)
       if: startsWith(github.ref, 'refs/tags/')
-      uses: NuGet/login@v1
+      uses: NuGet/login@v1.2.0
       id: login
       with:
         user: ${{ secrets.NUGET_USER }}

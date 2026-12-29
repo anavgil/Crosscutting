@@ -125,16 +125,6 @@ public class Repository<TEntity, TContext> : IRepository<TEntity>
         DbSet.UpdateRange(entities);
     }
 
-    [Obsolete("Use the FormattableString overload to prevent SQL injection and pass parameters safely.")]
-    public async Task<IEnumerable<TObject>> GetSQLQueryResult<TObject>(string query, CancellationToken ct = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(query);
-
-        var querySQL = await _context.Database.SqlQuery<TObject>($"{query}").ToListAsync(ct);
-
-        return querySQL;
-    }
-
     public async Task<IEnumerable<TObject>> GetSQLQueryResult<TObject>(FormattableString query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);

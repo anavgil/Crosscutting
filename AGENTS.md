@@ -4,6 +4,7 @@
 
 ## Verify
 
+- Tests: `dotnet test Crosscutting.sln -c Release --no-restore` (MSTest; Redis Testcontainers require Docker and are inconclusive locally when unavailable).
 - Only check available: `dotnet build Crosscutting.sln` → expected **0 errors, 0 warnings** (any `NU1902`/`NU1903` means a package pin regressed). Release gate before publishing: `dotnet build Crosscutting.sln -c Release`.
 - No tests, no lint, no formatter, no typecheck, no codegen.
 - SDK installed is .NET 10 (`net10.0` targeting packs local). No `global.json` — do not change `TargetFramework` to match a future SDK.

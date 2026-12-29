@@ -208,12 +208,16 @@ app.MapEndpoints();   // maps every registered IEndpoint (optionally into a Rout
 | `Crosscutting.Api/` | `Crosscutting.Api` | `Microsoft.NET.Sdk` + explicit `FrameworkReference: Microsoft.AspNetCore.App` |
 | `Crosscutting.Cache/`, `Crosscutting.Domain/`, `Crosscutting.Persistence*/`, `Crosscutting.Notifications*/` | same as directory | `Notifications*` are empty placeholders |
 
-## Building, CI and releases
+## Building and testing
 
 ```bash
+dotnet restore Crosscutting.sln
+dotnet test Crosscutting.sln -c Release --no-restore
 dotnet build Crosscutting.sln              # gate: 0 errors, 0 warnings (NU1902/NU1903 count as regressions)
 dotnet build Crosscutting.sln -c Release   # required before publishing
 ```
+
+The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.
 
 - Six GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.

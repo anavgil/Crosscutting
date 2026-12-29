@@ -23,6 +23,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Crosscutting.Notifications.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Crosscutting.Domain", "Crosscutting.Domain\Crosscutting.Domain.csproj", "{1B78BA0B-62E5-425D-AA2E-8A4BCBF8C0B8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Crosscutting.Tests", "Crosscutting.Tests\Crosscutting.Tests.csproj", "{51950E44-BF58-4A30-8915-4BD41DDD45BA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -141,6 +143,18 @@ Global
 		{1B78BA0B-62E5-425D-AA2E-8A4BCBF8C0B8}.Release|x64.Build.0 = Release|Any CPU
 		{1B78BA0B-62E5-425D-AA2E-8A4BCBF8C0B8}.Release|x86.ActiveCfg = Release|Any CPU
 		{1B78BA0B-62E5-425D-AA2E-8A4BCBF8C0B8}.Release|x86.Build.0 = Release|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Debug|x64.Build.0 = Debug|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Debug|x86.Build.0 = Debug|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Release|x64.ActiveCfg = Release|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Release|x64.Build.0 = Release|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Release|x86.ActiveCfg = Release|Any CPU
+		{51950E44-BF58-4A30-8915-4BD41DDD45BA}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,6 +1,6 @@
 ---
 type: tasks
-status: draft
+status: approved
 feature: P1 Audit Remediation
 spec: spec-p1-audit.md
 plan: plan-p1-audit.md
@@ -9,9 +9,9 @@ version: 0.1.0
 
 # Tasks: P1 Audit Remediation
 
-- [ ] T1: Add typed CORS options and bind/configure safe defaults.
-- [ ] T2: Add typed security header options and validator; CSP report-only default.
-- [ ] T3: Replace hardcoded security middleware and permissive CORS.
+- [x] T1: Add typed CORS options and bind/configure safe defaults.
+- [x] T2: Add typed security header options and validator; CSP report-only default.
+- [x] T3: Replace hardcoded security middleware and permissive CORS.
 - [ ] T4: Add OTel options validator and startup validation.
 - [ ] T5: Replace direct OTel binding with `IOptions<ObservabilityOptions>`.
 - [ ] T6: Investigate and select EF10-compatible HealthChecks UI storage or alternate behavior.

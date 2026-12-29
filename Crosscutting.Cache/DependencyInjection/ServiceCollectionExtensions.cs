@@ -1,7 +1,9 @@
 ﻿using Croscutting.Common.Configurations.Redis;
 using Crosscutting.Cache.Services.Abstraction;
+using Crosscutting.Cache.Options;
 using Crosscutting.Cache.Services.Implementation;
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -11,9 +13,40 @@ namespace Crosscutting.Cache.DependencyInjection
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddCache(this IServiceCollection services, IOptions<RedisSettingsBinder> settings)
+        public static IServiceCollection AddCache(this IServiceCollection services, IConfiguration configuration)
         {
-            var redisSettings = settings.Value;
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            var redisSettings = new RedisSettingsBinder();
+            configuration.GetSection("redis").Bind(redisSettings);
+
+            return services.AddCache(redisSettings);
+        }
+
+        public static IServiceCollection AddCache(this IServiceCollection services, Action<RedisSettingsBinder> configure)
+        {
+            ArgumentNullException.ThrowIfNull(configure);
+
+            var redisSettings = new RedisSettingsBinder();
+            configure(redisSettings);
+
+            return services.AddCache(redisSettings);
+        }
+
+        private static IServiceCollection AddCache(this IServiceCollection services, RedisSettingsBinder redisSettings)
+        {
+            var validation = new RedisSettingsValidator().Validate(Microsoft.Extensions.Options.Options.DefaultName, redisSettings);
+            if (validation.Failed)
+            {
+                throw new OptionsValidationException(
+                    nameof(RedisSettingsBinder),
+                    typeof(RedisSettingsBinder),
+                    validation.Failures);
+            }
+
+            services.AddSingleton<IValidateOptions<RedisSettingsBinder>, RedisSettingsValidator>();
+
+            services.AddSingleton<IOptions<RedisSettingsBinder>>(Microsoft.Extensions.Options.Options.Create(redisSettings));
 
             if (redisSettings.UseRedis)
             {

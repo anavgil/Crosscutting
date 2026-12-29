@@ -40,7 +40,7 @@ The persistence package has three P2 correctness gaps:
 ### Raw SQL
 
 - Parameterized SQL via `FormattableString` is the supported API.
-- The raw string overload is marked Obsolete and does not encourage consumers to interpolate SQL.
+- The raw string overload was removed; SQL is available only through parameterized `FormattableString`.
 
 ### DbContext ownership
 

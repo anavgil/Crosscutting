@@ -160,9 +160,17 @@ For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are paramet
 ### 5. Cache — `AddCache`
 
 ```csharp
-var redis = builder.Configuration.GetSection("redis").Get<RedisSettingsBinder>();
-builder.Services.AddCache(Options.Create(redis));
+// Bind RedisSettingsBinder from IConfiguration section "redis"
+builder.Services.AddCache(builder.Configuration);
+
+// Or configure directly
+builder.Services.AddCache(settings =>
+{
+    settings.UseRedis = false;
+});
 ```
+
+When `UseRedis=true`, `RedisConnectionString` is required and startup/options validation fails clearly if it is missing. The old `IOptions<RedisSettingsBinder>` overload has been removed.
 
 Provides `ICacheService` using **Hybrid Cache** (`GetOrCreateAsync`, `SetAsync`, `RemoveAsync`, `RemoveByTagAsync`) with stampede protection, a local memory tier and an optional Redis distributed tier. With `UseRedis = false` (the default) it falls back to an in-memory distributed cache.
 

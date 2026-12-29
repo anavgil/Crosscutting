@@ -17,6 +17,12 @@
 - Keep `paths:` in sync with real directories (note `Croscutting.Common` misspelling) — a wrong pattern silently disables push validation (the old `Crosscutting.Common` pattern never matched and no push ever built).
 - Root `GitAction-pipeline.yml` is a 0-byte leftover, not a workflow — ignore it.
 
+## Editor configuration
+
+- `.editorconfig` is the shared C#/project formatting source of truth.
+- Do not run automatic `dotnet format` repo-wide in this migration; existing encoding/whitespace violations are baseline debt.
+- Enable a format verification gate only after a separate cleanup PR brings `dotnet format --verify-no-changes` to a clean baseline.
+
 ## Central Package Management
 
 - Package versions are centralized in root `Directory.Packages.props` via `ManagePackageVersionsCentrally=true`.

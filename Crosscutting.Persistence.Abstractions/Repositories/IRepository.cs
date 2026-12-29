@@ -29,9 +29,9 @@ public interface IRepository<TEntity>
     void Delete(TEntity entity);
     void Delete(IEnumerable<TEntity> entities);
 
-    [Obsolete("Use the FormattableString overload to prevent SQL injection and pass parameters safely.")]
-    Task<IEnumerable<TObject>> GetSQLQueryResult<TObject>(string query, CancellationToken ct = default);
-
+    /// <summary>
+    /// Executes a parameterized SQL query using an interpolated <see cref="FormattableString"/>.
+    /// </summary>
     Task<IEnumerable<TObject>> GetSQLQueryResult<TObject>(FormattableString query, CancellationToken ct = default);
 
     IEnumerable<TEntity> FindWithSpecificationPattern(ISpecification<TEntity> specification);

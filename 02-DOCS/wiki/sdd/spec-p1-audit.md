@@ -1,8 +1,8 @@
 ---
 type: spec
-status: draft
+status: approved
 feature: P1 Audit Remediation
-version: 0.1.0
+version: 1.0.0
 ---
 
 # Spec: P1 Audit Remediation
@@ -75,9 +75,17 @@ The solution builds cleanly, but the implementation does not consistently enforc
 - EF Core 8 removal may require replacing an infrastructure package and must be reviewed before code.
 - Package major changes require a written decision and are not part of this ASDD spec.
 
-## Open questions
+## Decisions (approved)
 
-1. CORS default behavior.
-2. HealthChecks UI storage strategy.
-3. CSP default policy.
-4. Whether an existing public API can be changed or must remain backward-compatible.
+1. CORS default: no wildcard/AllowAnyOrigin by default. An explicit origin allowlist is required.
+2. HealthChecks UI: retain UI behavior by replacing EF Core 8-backed storage with an EF Core 10-compatible provider or an explicitly documented alternative that removes EF Core 8 from `Crosscutting.Api`.
+3. CSP default: report-only mode, with enforcement available explicitly through options.
+4. Public compatibility: preserve existing public names and overloads where possible; add typed options and compatibility layers without a deliberate major API break.
+
+## Clarified acceptance
+
+- A consumer must opt in to wildcard CORS explicitly.
+- The default CORS policy must not be permissive.
+- HealthChecks UI must remain functional in a net10 smoke app or be separated by an explicit opt-in with no EF8 dependency.
+- CSP defaults to Report-Only and can become Enforced through configuration.
+- Existing overloads remain source-compatible where feasible.

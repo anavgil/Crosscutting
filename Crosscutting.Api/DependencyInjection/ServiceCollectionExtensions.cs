@@ -197,12 +197,16 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddOpenTelemetryDependencies(this IServiceCollection services, IConfiguration configuration)
     {
+        services
+            .AddOptions<ObservabilityOptions>()
+            .Bind(configuration.GetRequiredSection(nameof(ObservabilityOptions)))
+            .ValidateOnStart();
 
-        ObservabilityOptions observabilityOptions = new();
+        services.AddSingleton<IValidateOptions<ObservabilityOptions>, ObservabilityOptionsValidator>();
 
-        configuration
+        var observabilityOptions = configuration
             .GetRequiredSection(nameof(ObservabilityOptions))
-            .Bind(observabilityOptions);
+            .Get<ObservabilityOptions>() ?? new ObservabilityOptions();
 
         services.AddOpenTelemetry()
                 .AddTracing(observabilityOptions)

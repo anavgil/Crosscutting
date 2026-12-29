@@ -1,5 +1,6 @@
 ﻿using Crosscutting.Api.Options;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Enrichers.Span;
@@ -31,6 +32,18 @@ public static class HostBuilderExtensions
     }
     public static IHostBuilder UseCrosscuttingLoggingWithOPT(this IHostBuilder builder, IConfiguration configuration)
     {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        builder.ConfigureServices(services =>
+        {
+            services
+                .AddOptions<ObservabilityOptions>()
+                .Bind(configuration.GetRequiredSection(nameof(ObservabilityOptions)))
+                .ValidateOnStart();
+
+            services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<ObservabilityOptions>, ObservabilityOptionsValidator>();
+        });
+
         ObservabilityOptions observabilityOptions = new();
 
         configuration

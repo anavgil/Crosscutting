@@ -152,7 +152,9 @@ public class ProductConfiguration : ConfigurationEntityBase<Product>
 }
 ```
 
-For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are parameterized. The string overload is obsolete.
+For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are parameterized. Plain string SQL overloads are not available.
+
+`IUnitOfWork.Rollback()` reloads Modified/Deleted tracked entities and detaches Added entities. `RollbackAsync(...)` is the preferred async form. UnitOfWork disposal clears repository cache but does not dispose the injected `DbContext`; DI owns the DbContext lifetime.
 
 ### 5. Cache — `AddCache`
 

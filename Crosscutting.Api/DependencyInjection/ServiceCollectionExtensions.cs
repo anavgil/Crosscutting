@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -48,6 +49,20 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddCrosscuttingApi(this IServiceCollection services, IConfiguration configuration, GlobalSettings settings)
     {
+        services
+            .AddOptions<CorsOptions>()
+            .Bind(configuration.GetSection(nameof(CorsOptions)))
+            .ValidateOnStart();
+
+        services
+            .AddOptions<SecurityHeadersOptions>()
+            .Bind(configuration.GetSection(nameof(SecurityHeadersOptions)))
+            .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<CorsOptions>, CorsOptionsValidator>();
+        services.AddSingleton<IValidateOptions<SecurityHeadersOptions>, SecurityHeadersOptionsValidator>();
+        services.AddSingleton<IConfigureOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>, CorsPolicyConfigureOptions>();
+
         services.AddAntiforgery(options => { options.SuppressXFrameOptionsHeader = true; })
                 //.AddExceptionHandler<GlobalExceptionHandler>()
                 .AddExceptionHandler<CustomExceptionHandler>()
@@ -126,17 +141,7 @@ public static class ServiceCollectionExtensions
     #region Private methods
     private static IServiceCollection AddCors(this IServiceCollection services)
     {
-        return services.AddCors(options =>
-        {
-            options.AddDefaultPolicy(
-            builder =>
-            {
-                builder.WithOrigins()
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowAnyOrigin();
-            });
-        });
+        return services.AddCors();
     }
 
     private static IServiceCollection AddHealthCheckDependencies(this IServiceCollection services)

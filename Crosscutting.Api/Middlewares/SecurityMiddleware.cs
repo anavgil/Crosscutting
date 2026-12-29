@@ -1,42 +1,50 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using Crosscutting.Api.Options;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 
 namespace Crosscutting.Api.Middlewares;
 
-public class SecurityMiddleware(RequestDelegate next)
+public sealed class SecurityMiddleware(RequestDelegate next, IOptions<SecurityHeadersOptions> options)
 {
     private readonly RequestDelegate _next = next;
-
-    private readonly Dictionary<string, string> _cspPolicyCollection = new()
-    {
-        { "report","default-src 'self'; script-src 'self' 'unsafe-inline' scripts.ourdomain.com; style-src 'self' 'unsafe-inline' styles.ourdomain; img-src 'self' 'unsafe-inline' images.ourdomain.com; frame-ancestors 'none'" },
-        { "default-lite","default-src 'self'" },
-        { "default","default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-src 'self'" }
-    };
+    private readonly SecurityHeadersOptions _options = options.Value;
 
     public async Task InvokeAsync(HttpContext context)
     {
-        context.Response.Headers.Remove("Server");
-        context.Response.Headers.Remove("X-Powered-By");
-        context.Response.Headers.Remove("X-AspNet-Version");
-        context.Response.Headers.Remove("X-AspNetMvc-Version");
-        //Avoid Click Jacking
-        context.Response.Headers.Append("X-Frame-Options", new StringValues("DENY"));
-        //Avoid MIME Sniffing
-        context.Response.Headers.Append("X-Content-Type-Options", new StringValues("nosniff"));
-        //Avoid Cross Site Scripting(XSS)
-        context.Response.Headers.Append("X-Xss-Protection", "1; mode=block");
-        context.Response.Headers.Append("Referrer-Policy", "no-referrer");
-        context.Response.Headers[HeaderNames.CacheControl] = "no-cache, no-store";
+        if (_options.RemoveServerHeaders)
+        {
+            context.Response.Headers.Remove("Server");
+            context.Response.Headers.Remove("X-Powered-By");
+            context.Response.Headers.Remove("X-AspNet-Version");
+            context.Response.Headers.Remove("X-AspNetMvc-Version");
+        }
 
-#if DEBUG
-        context.Response.Headers.Append("Content-Security-Policy-Report-Only", new StringValues(_cspPolicyCollection["report"]));
-#else
-        context.Response.Headers.Append("Content-Security-Policy-Report-Only",new StringValues(_cspPolicyCollection["default"]));
-#endif
+        if (!string.IsNullOrWhiteSpace(_options.FrameOptions))
+            context.Response.Headers["X-Frame-Options"] = new StringValues(_options.FrameOptions);
 
+        if (!string.IsNullOrWhiteSpace(_options.ContentTypeOptions))
+            context.Response.Headers["X-Content-Type-Options"] = new StringValues(_options.ContentTypeOptions);
+
+        if (_options.UseLegacyXssProtection)
+            context.Response.Headers.Append("X-Xss-Protection", "1; mode=block");
+
+        if (!string.IsNullOrWhiteSpace(_options.ReferrerPolicy))
+            context.Response.Headers["Referrer-Policy"] = new StringValues(_options.ReferrerPolicy);
+
+        if (!string.IsNullOrWhiteSpace(_options.CacheControl))
+            context.Response.Headers[HeaderNames.CacheControl] = _options.CacheControl;
+
+        if (_options.UseContentSecurityPolicy && !string.IsNullOrWhiteSpace(_options.ContentSecurityPolicy))
+        {
+            var headerName = _options.ContentSecurityPolicyReportOnly
+                ? "Content-Security-Policy-Report-Only"
+                : "Content-Security-Policy";
+
+            context.Response.Headers[headerName] = new StringValues(_options.ContentSecurityPolicy);
+        }
 
         await _next(context);
     }

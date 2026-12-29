@@ -12,8 +12,8 @@ version: 0.1.0
 - [x] T1: Add typed CORS options and bind/configure safe defaults.
 - [x] T2: Add typed security header options and validator; CSP report-only default.
 - [x] T3: Replace hardcoded security middleware and permissive CORS.
-- [ ] T4: Add OTel options validator and startup validation.
-- [ ] T5: Replace direct OTel binding with `IOptions<ObservabilityOptions>`.
+- [x] T4: Add OTel options validator and startup validation.
+- [x] T5: Replace direct OTel binding with `IOptions<ObservabilityOptions>`.
 - [ ] T6: Investigate and select EF10-compatible HealthChecks UI storage or alternate behavior.
 - [ ] T7: Remove EF Core 8 package lineage from `Crosscutting.Api` dependency graph.
 - [ ] T8: Add consumer smoke coverage for CORS, security headers, OTel and HealthChecks.

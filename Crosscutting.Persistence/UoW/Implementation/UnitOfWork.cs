@@ -51,7 +51,7 @@ public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
 
-        foreach (var entry in context.ChangeTracker.Entries())
+        foreach (var entry in context.ChangeTracker.Entries().ToArray())
         {
             switch (entry.State)
             {
@@ -60,7 +60,26 @@ public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, IDisposable
                     break;
                 case EntityState.Modified:
                 case EntityState.Deleted:
-                    entry.State = EntityState.Unchanged;
+                    entry.Reload();
+                    break;
+            }
+        }
+    }
+
+    public async Task RollbackAsync(CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+
+        foreach (var entry in context.ChangeTracker.Entries().ToArray())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    entry.State = EntityState.Detached;
+                    break;
+                case EntityState.Modified:
+                case EntityState.Deleted:
+                    await entry.ReloadAsync(cancellationToken).ConfigureAwait(false);
                     break;
             }
         }

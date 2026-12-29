@@ -36,7 +36,7 @@ public class CustomExceptionHandler(IProblemDetailsService problemDetailsService
             problemDetails.Type = exception.GetType().Name;
 
             if (exception.InnerException is not null)
-                problemDetails.Extensions = new Dictionary<string, object>()
+                problemDetails.Extensions = new Dictionary<string, object?>()
             {
                 { "INNER-Message",exception.InnerException.Message },
                 { "INNER-Type",exception.InnerException.GetType().Name}

@@ -25,6 +25,7 @@
     <ProjectReference Include="..\Crosscutting.Cache\Crosscutting.Cache.csproj" />
     <ProjectReference Include="..\Crosscutting.Persistence\Crosscutting.Persistence.csproj" />
     <ProjectReference Include="..\Crosscutting.Persistence.Abstractions\Crosscutting.Persistence.Abstractions.csproj" />
+    <ProjectReference Include="..\Crosscutting.Domain\Crosscutting.Domain.csproj" />
   </ItemGroup>
 
 </Project>

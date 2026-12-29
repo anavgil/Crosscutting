@@ -7,7 +7,7 @@ namespace Crosscutting.Api.Options;
 /// </summary>
 public sealed class ObservabilityOptionsValidator : IValidateOptions<ObservabilityOptions>
 {
-    public ValidateOptionsResult Validate(string name, ObservabilityOptions options)
+    public ValidateOptionsResult Validate(string? name, ObservabilityOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 

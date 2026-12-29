@@ -4,7 +4,7 @@ namespace Crosscutting.Api.Options;
 
 public sealed class CorsOptionsValidator : IValidateOptions<CorsOptions>
 {
-    public ValidateOptionsResult Validate(string name, CorsOptions options)
+    public ValidateOptionsResult Validate(string? name, CorsOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 

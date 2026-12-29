@@ -36,7 +36,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddCrosscuttingApi(this IServiceCollection services, IConfiguration configuration, Action<GlobalSettings> setupSettings = null)
+    public static IServiceCollection AddCrosscuttingApi(this IServiceCollection services, IConfiguration configuration, Action<GlobalSettings>? setupSettings = null)
     {
         GlobalSettings settings = new();
 
@@ -74,7 +74,7 @@ public static class ServiceCollectionExtensions
 
                         context.ProblemDetails.Extensions.TryAdd("requestId", context.HttpContext.TraceIdentifier);
 
-                        Activity activity = context.HttpContext.Features.Get<IHttpActivityFeature>()?.Activity;
+                        Activity? activity = context.HttpContext.Features.Get<IHttpActivityFeature>()?.Activity;
                         context.ProblemDetails.Extensions.TryAdd("traceId", activity?.Id);
 
                     };

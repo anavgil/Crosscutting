@@ -34,9 +34,7 @@
     <PackageReference Include="Asp.Versioning.Http" Version="10.2.3" />
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
     <PackageReference Include="AspNetCore.HealthChecks.ApplicationStatus" Version="9.0.0" />
-    <PackageReference Include="AspNetCore.HealthChecks.UI" Version="9.0.0" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
-    <PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0" />
     <!-- Overrides de transitivos vulnerables (NU1902/NU1903): KubeClient <17.0.14 (CVE-2025-9708) y YamlDotNet <18.1.2 (CVE-2026-142212); HealthChecks.UI 9.0.0 arrastra 15.0.1/16.3.0 -->
     <PackageReference Include="KubernetesClient" Version="17.0.14" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />

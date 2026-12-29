@@ -81,7 +81,7 @@ public static class ServiceCollectionExtensions
                 })
                 .AddSerilog()
                 .AddRouting()
-                .AddCors();
+                .AddCrosscuttingCors();
 
         if (settings.UseRateLimit)
             services.AddRateLimiter(_ =>
@@ -139,9 +139,9 @@ public static class ServiceCollectionExtensions
     }
 
     #region Private methods
-    private static IServiceCollection AddCors(this IServiceCollection services)
+    private static IServiceCollection AddCrosscuttingCors(this IServiceCollection services)
     {
-        return services.AddCors();
+        return Microsoft.Extensions.DependencyInjection.CorsServiceCollectionExtensions.AddCors(services);
     }
 
     private static IServiceCollection AddHealthCheckDependencies(this IServiceCollection services)
@@ -149,8 +149,6 @@ public static class ServiceCollectionExtensions
         services.AddHealthChecks()
                 .AddApplicationStatus(name: "api_status", tags: ["api"]);
         //.AddRedis("", name: "redis_status", tags: ["redis"]);
-        services.AddHealthChecksUI()
-                .AddInMemoryStorage();
 
         return services;
     }
@@ -207,6 +205,17 @@ public static class ServiceCollectionExtensions
         var observabilityOptions = configuration
             .GetRequiredSection(nameof(ObservabilityOptions))
             .Get<ObservabilityOptions>() ?? new ObservabilityOptions();
+
+        var validation = new ObservabilityOptionsValidator()
+            .Validate(Microsoft.Extensions.Options.Options.DefaultName, observabilityOptions);
+
+        if (validation.Failed)
+        {
+            throw new OptionsValidationException(
+                nameof(ObservabilityOptions),
+                typeof(ObservabilityOptions),
+                validation.Failures);
+        }
 
         services.AddOpenTelemetry()
                 .AddTracing(observabilityOptions)

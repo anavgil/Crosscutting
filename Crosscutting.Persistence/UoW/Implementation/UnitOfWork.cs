@@ -20,13 +20,12 @@ public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, IDisposable
 
     protected virtual void Dispose(bool disposing)
     {
-        if (!disposed)
-        {
-            if (disposing)
-            {
-                context.Dispose();
-            }
-        }
+        if (disposed)
+            return;
+
+        if (disposing)
+            repositories.Clear();
+
         disposed = true;
     }
 

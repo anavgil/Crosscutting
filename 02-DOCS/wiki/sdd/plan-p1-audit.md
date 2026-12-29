@@ -1,6 +1,6 @@
 ---
 type: plan
-status: draft
+status: completed
 feature: P1 Audit Remediation
 spec: spec-p1-audit.md
 version: 0.1.0

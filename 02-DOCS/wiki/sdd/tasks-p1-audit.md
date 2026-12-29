@@ -1,6 +1,6 @@
 ---
 type: tasks
-status: approved
+status: completed
 feature: P1 Audit Remediation
 spec: spec-p1-audit.md
 plan: plan-p1-audit.md
@@ -18,4 +18,4 @@ version: 0.1.0
 - [x] T7: Remove EF Core 8 package lineage from `Crosscutting.Api` dependency graph.
 - [x] T8: Add consumer smoke coverage for CORS, security headers, OTel and HealthChecks.
 - [x] T9: Update README/AGENTS/constitution if behavior changed.
-- [ ] T10: Run build, pack and package dependency gates; report evidence.
+- [x] T10: Run build, pack and package dependency gates; report evidence.

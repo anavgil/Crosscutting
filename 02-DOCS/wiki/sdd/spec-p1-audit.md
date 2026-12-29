@@ -1,6 +1,6 @@
 ---
 type: spec
-status: approved
+status: completed
 feature: P1 Audit Remediation
 version: 1.0.0
 ---

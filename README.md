@@ -188,6 +188,21 @@ var value = await cache.GetOrCreateAsync(
 await cache.RemoveByTagAsync("products");
 ```
 
+### Domain identity
+
+Reusable domain entities can derive from `EntityBase<TKey>`:
+
+```csharp
+public sealed class Order : EntityBase<Guid>
+{
+    private Order() { }
+
+    public Order(Guid id) : base(id) { }
+}
+```
+
+EF configuration remains supported through `ConfigurationEntityBase<T>`. `Crosscutting.Notifications` and `Crosscutting.Notifications.Abstractions` remain placeholders and are not published.
+
 ### 6. Middleware and endpoints
 
 ```csharp

@@ -18,7 +18,7 @@ public class CustomValidationException : Exception
 
 public class ValidationErrorExceptionItem
 {
-    public string Property { get; set; }
-    public string Error { get; set; }
-    public string Severity { get; set; }
+    public string Property { get; set; } = "";
+    public string Error { get; set; } = "";
+    public string Severity { get; set; } = "";
 }

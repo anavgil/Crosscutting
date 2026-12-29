@@ -56,7 +56,7 @@ Common is the root of everything that has references — keep it dependency-ligh
 
 ## Quirks
 
-- `Nullable` is inconsistent: `enable` in `Crosscutting.Application`, `Crosscutting.Domain`, `Crosscutting.Notifications.Abstractions`; `disable` everywhere else. Match the project you are editing; do not normalize repo-wide.
+- Public packages (`Crosscutting.Common`, `Crosscutting.Application`, `Crosscutting.Api`, `Crosscutting.Cache`, `Crosscutting.Persistence`, `Crosscutting.Persistence.Abstractions`) align on Nullable enable. Domain/Notifications remain separate until a later scope decision. Match the project you are editing; do not normalize repo-wide.
 - `Crosscutting.Application.csproj` excludes `Extensions\**` from compilation — files placed in `Crosscutting.Base/Extensions/` are silently never built.
 - Application code must dispatch through `ICommandBus`, `IQueryBus`, and `IEventBus` from `Crosscutting.Application.Messaging`. Direct dispatch via `IMediator` or `IPublisher` belongs only in `Crosscutting.Base/Messaging/MediatR/`. While MediatR remains the internal engine, concrete commands and queries must also implement `IRequest<TResult>`, and events must also implement `INotification`, as shown in the README.
 - `AddApplicationCrosscutting(...)` validates the configured assembly at hosted-service startup: commands/queries need `IRequest<TResult>` plus exactly one handler; events need `INotification` plus at least one notification handler.

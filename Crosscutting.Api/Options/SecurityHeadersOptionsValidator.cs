@@ -4,7 +4,7 @@ namespace Crosscutting.Api.Options;
 
 public sealed class SecurityHeadersOptionsValidator : IValidateOptions<SecurityHeadersOptions>
 {
-    public ValidateOptionsResult Validate(string name, SecurityHeadersOptions options)
+    public ValidateOptionsResult Validate(string? name, SecurityHeadersOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 

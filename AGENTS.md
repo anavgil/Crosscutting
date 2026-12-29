@@ -17,6 +17,13 @@
 - Keep `paths:` in sync with real directories (note `Croscutting.Common` misspelling) — a wrong pattern silently disables push validation (the old `Crosscutting.Common` pattern never matched and no push ever built).
 - Root `GitAction-pipeline.yml` is a 0-byte leftover, not a workflow — ignore it.
 
+## Central Package Management
+
+- Package versions are centralized in root `Directory.Packages.props` via `ManagePackageVersionsCentrally=true`.
+- `.csproj` files must contain only `PackageReference Include` with no local `Version=` attributes.
+- Add or update versions only in `Directory.Packages.props`.
+- Preserve deliberate pins and vulnerability overrides.
+
 ## Package versions — deliberate pins, do not "clean up"
 
 - Platform line is **10.0.16** (`Microsoft.Extensions.*`, EF Core): the 11.x line is .NET 11, not a free upgrade for a `net10.0` project.

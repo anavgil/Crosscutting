@@ -2,7 +2,7 @@
 
 Shared crosscutting concerns for the `ang-*` services, as a set of **.NET 10** class libraries (`net10.0`, migrated from .NET 8 in December 2026):
 
-- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, security headers, CORS, antiforgery, rate limiting, health checks (`/health`, `/health-ui`), API versioning (Asp.Versioning) and OpenTelemetry traces/metrics exported to an OTLP collector.
+- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, configurable security headers, explicit CORS origins, antiforgery, rate limiting, health checks (`/health`), API versioning (Asp.Versioning) and OpenTelemetry traces/metrics exported to an OTLP collector.
 - **Application pipeline** — MediatR with validation and request/response logging pipeline behaviors, FluentValidation and Mapster wired through DI.
 - **Persistence** — generic repository, unit of work and specification pattern on top of Entity Framework Core.
 - **Cache** — `ICacheService` over StackExchange.Redis, with an in-memory fallback.
@@ -59,13 +59,13 @@ builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
 | `GlobalSettings` flag | What it adds |
 |---|---|
 | `SetRateLimit()` | Fixed-window rate limiter (4 requests / 12 s, queue of 2) and `429` responses with `Retry-After` |
-| `SetHealthChecks()` | `/health` (JSON body via the HealthChecks UI writer) and `/health-ui` dashboard; registers the `api_status` check |
+| `SetHealthChecks()` | `/health` JSON response via the HealthChecks UI writer; registers the `api_status` check. EF-backed `/health-ui` storage is not included to keep EF Core 8 out of `Crosscutting.Api`. |
 | `SetOpenTelemetry()` | Traces + metrics exported over OTLP/gRPC (`ObservabilityOptions.CollectorUrl`, default `http://localhost:4317`), with ASP.NET Core and HttpClient instrumentation |
 | `SetApiVersioning()` | Asp.Versioning with URL-segment and `X-Api-Version` header readers, versions reported through the API explorer |
 
-Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`), routing and CORS (any origin).
+Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`) and routing. CORS uses explicit origins from `CorsOptions`; wildcard origins require explicit opt-in.
 
-> ⚠️ `SetOpenTelemetry()` reads the `ObservabilityOptions` section with `GetRequiredSection` — it **throws** if the section is missing:
+> ⚠️ `SetOpenTelemetry()` registers `ObservabilityOptions` with fail-fast validation. Missing `ServiceName` or an invalid/non-absolute HTTP(S) `CollectorUrl` prevents startup:
 >
 > ```json
 > { "ObservabilityOptions": { "ServiceName": "my-service", "CollectorUrl": "http://localhost:4317" } }

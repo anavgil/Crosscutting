@@ -46,6 +46,8 @@ Move NuGet package versions into one root `Directory.Packages.props` file so pro
 - Pack smoke created all 6 `ang-*` packages under `/tmp/opencode/cpm-pack/`.
 - 34 `PackageVersion` entries are centralized in `Directory.Packages.props`.
 - No `.csproj` package reference retains a `Version=` attribute.
+- MSTest package asset resolved to `4.5.3`.
+- `dotnet format --verify-no-changes` reports existing repository-wide charset/whitespace/import violations; no automatic formatting sweep was performed and no format gate was enabled yet.
 
 ## Next step
 

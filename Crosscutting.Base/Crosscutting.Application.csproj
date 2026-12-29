@@ -25,6 +25,7 @@
     <PackageReference Include="Mapster.DependencyInjection" Version="10.0.16" />
     <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

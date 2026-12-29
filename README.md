@@ -126,6 +126,7 @@ await eventBus.PublishAsync(new OrderCreatedEvent(id), ct);
 ### Messaging rules
 
 - Application/business code must inject `ICommandBus`, `IQueryBus`, or `IEventBus`; direct `IMediator`/`IPublisher` usage is an infrastructure leak.
+- The assembly passed to `AddApplicationCrosscutting(...)` is validated at hosted-service startup: commands/queries require their MediatR request contract and exactly one handler; events require `INotification` and at least one notification handler.
 - The cancellation token is propagated through the bus and MediatR pipeline.
 - Validation failures throw `CustomValidationException` through `ValidationPipelineBehavior`; other handler exceptions are not translated automatically.
 - MediatR is currently an internal implementation detail. Replacing it does not require changing command/query/event call sites, but concrete adapters and handlers must be migrated together.

@@ -1,4 +1,4 @@
-﻿using Crosscutting.Common.Exceptions;
+using Crosscutting.Common.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -70,4 +70,3 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> _logger) : I
         _ => StatusCodes.Status500InternalServerError
     };
 }
-    

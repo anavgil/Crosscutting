@@ -1,4 +1,4 @@
-﻿using Crosscutting.Cache.Services.Abstraction;
+using Crosscutting.Cache.Services.Abstraction;
 using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Crosscutting.Cache.Services.Implementation;

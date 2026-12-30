@@ -1,4 +1,4 @@
-﻿using Crosscutting.Api.Endpoints;
+using Crosscutting.Api.Endpoints;
 using Crosscutting.Api.Middlewares;
 using Crosscutting.Common.Configurations.Global;
 using HealthChecks.UI.Client;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
 
 namespace Crosscutting.Api.DependencyInjection;
+
 public static class ApplicationBuilderExtensions
 {
     public static IApplicationBuilder UseCrosscuttingApi(this IApplicationBuilder app)

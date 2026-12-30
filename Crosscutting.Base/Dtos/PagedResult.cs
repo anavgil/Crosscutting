@@ -1,4 +1,4 @@
-﻿namespace Crosscutting.Application.Dtos;
+namespace Crosscutting.Application.Dtos;
 
 public interface IPagedResult<T> where T : class?
 {

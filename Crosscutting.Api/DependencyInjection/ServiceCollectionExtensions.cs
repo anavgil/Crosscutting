@@ -1,4 +1,9 @@
-﻿using Asp.Versioning;
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
+using System.Globalization;
+using System.Reflection;
+using System.Threading.RateLimiting;
+using Asp.Versioning;
 using Crosscutting.Api.DependencyInjection;
 using Crosscutting.Api.Endpoints;
 using Crosscutting.Api.Middlewares;
@@ -18,13 +23,9 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
-using System.Diagnostics;
-using System.Diagnostics.Metrics;
-using System.Globalization;
-using System.Reflection;
-using System.Threading.RateLimiting;
 
 namespace Crosscutting.Api.DependencyInjection;
+
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddCrosscuttingApi(this IServiceCollection services, IConfiguration configuration)

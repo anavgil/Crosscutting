@@ -1,4 +1,4 @@
-﻿namespace Crosscutting.Common.Exceptions;
+namespace Crosscutting.Common.Exceptions;
 
 [Serializable]
 public class CustomValidationException : Exception

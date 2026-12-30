@@ -1,7 +1,7 @@
-﻿using Crosscutting.Persistence.Repositories.Implementation;
-using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using System.Reflection;
+using Crosscutting.Persistence.Repositories.Implementation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Crosscutting.Persistence.Extensions;
 

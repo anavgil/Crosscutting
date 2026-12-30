@@ -1,4 +1,5 @@
-﻿namespace Crosscutting.Base.DependencyInjection;
+namespace Crosscutting.Base.DependencyInjection;
+
 public static class ApplicationBuilderExtensions
 {
 

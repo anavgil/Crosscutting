@@ -1,12 +1,13 @@
-﻿using Crosscutting.Application.Behaviours;
+using System.Reflection;
+using Crosscutting.Application.Behaviours;
 using Crosscutting.Application.Messaging;
 using Crosscutting.Application.Messaging.MediatR;
 using FluentValidation;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
 
 namespace Crosscutting.Base.DependencyInjection;
+
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationCrosscutting(this IServiceCollection services, Assembly configurationAssembly)

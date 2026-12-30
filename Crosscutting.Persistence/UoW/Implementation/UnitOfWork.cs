@@ -1,4 +1,4 @@
-﻿using Crosscutting.Persistence.Abstractions.Repositories;
+using Crosscutting.Persistence.Abstractions.Repositories;
 using Crosscutting.Persistence.Abstractions.UoW;
 using Crosscutting.Persistence.Repositories.Implementation;
 using Microsoft.EntityFrameworkCore;

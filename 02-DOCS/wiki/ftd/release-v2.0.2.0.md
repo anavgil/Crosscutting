@@ -39,7 +39,12 @@ Publish a patch release of the six `ang-Crosscutting.*` packages with the build,
 
 ## Evidence
 
-_Pending verification._
+- Local format gate with `Crosscutting.slnx`: exit 0.
+- Release build: 0 warnings, 0 errors.
+- Tests: 16 passed, 1 Redis container test skipped locally without Docker.
+- Pack smoke with `-p:Version=2.0.2.0`: all 6 packages created as `2.0.2` and package validation against baseline `2.0.1` passed.
+- Inspected `ang-Crosscutting.Common.2.0.2.nupkg`: nuspec version `2.0.2`, authors `anavgil`, release notes set; DLL assembly version `2.0.2.0`.
+- Remaining: merge release PR, push tag `v2.0.2.0`, verify workflows and NuGet, bump validation baseline.
 
 ## Next step
 

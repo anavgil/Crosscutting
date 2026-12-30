@@ -19,6 +19,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Solution .slnx Migration](ftd/slnx-migration.md) | Migrates `Crosscutting.sln` to XML-based `Crosscutting.slnx` and updates workflows and docs. | 2026-12-30 | — |
 | [Documentation Index and Log](ftd/wiki-index.md) | Adds `wiki/index.md` and `wiki/log.md` to catalog the existing documentation. | 2026-12-30 | — |
 | [Wiki Scaffolding](ftd/wiki-scaffolding.md) | Completes the `02-DOCS/` structure expected by rsc: inbox, raw, audits, attachments, reports and wiki metadata. | 2026-12-30 | — |
+| [Value Objects and Strongly Typed IDs](ftd/value-objects-strongly-typed-ids.md) | Adds `ValueObject` and `StronglyTypedId<TValue>` to `ang-Crosscutting.Domain`. | 2026-12-30 | — |
 
 ## plans
 

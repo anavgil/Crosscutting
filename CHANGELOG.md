@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `AggregateRoot<TKey>` and `IDomainEvent` in `ang-Crosscutting.Domain` for aggregates that raise and collect domain events.
+- `ValueObject` and `StronglyTypedId<TValue>` domain primitives with component-based equality, ordering, conversion and JSON round-trip support.
 
 ## [2.1.0] - 2026-12-30
 

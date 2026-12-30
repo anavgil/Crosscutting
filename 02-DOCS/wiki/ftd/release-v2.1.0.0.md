@@ -2,10 +2,12 @@
 type: ftd
 title: Release v2.1.0.0
 description: Prepares and publishes minor release v2.1.0.0 (NuGet 2.1.0) for the seven ang-Crosscutting packages, including the new Domain package.
-status: in-progress
+status: done
 lane: ftd
 author: Alberto Navarro Gil
 branch: release/v2.1.0.0
+merged: 2026-12-30
+merged_by: Alberto Navarro Gil
 ---
 
 # Release v2.1.0.0
@@ -50,5 +52,4 @@ Publish a minor release of the seven `ang-Crosscutting.*` packages with the new 
 - Wiki index: 34 links for 34 articles; no broken, missing or extra links.
 
 ## Next step
-
-Merge release PR from `release/v2.1.0.0`, then tag `main` as `v2.1.0.0` and verify the seven release workflows and NuGet publication.
+Fusionado en main el 2026-12-30 (f9c9758).

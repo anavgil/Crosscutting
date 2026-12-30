@@ -27,10 +27,13 @@ jobs:
         dotnet-version: 10.0.x
         cache: true
         cache-dependency-path: Directory.Packages.props
+    - name: Get package validation version
+      id: package-version
+      run: echo "version=$(dotnet msbuild Croscutting.Common/Crosscutting.Common.csproj -getProperty:PackageValidationBaselineVersion)" >> "$GITHUB_OUTPUT"
     - name: Restore solution dependencies
-      run: dotnet restore Crosscutting.slnx
+      run: dotnet restore Crosscutting.slnx -p:Version=${{ steps.package-version.outputs.version }}
     - name: Build solution
-      run: dotnet build Crosscutting.slnx --configuration $BUILD_CONFIG --no-restore
+      run: dotnet build Crosscutting.slnx --configuration $BUILD_CONFIG --no-restore -p:Version=${{ steps.package-version.outputs.version }}
     - name: Verify formatting
       run: dotnet format Crosscutting.slnx --verify-no-changes --no-restore
     - name: Test solution with coverage
@@ -58,7 +61,7 @@ jobs:
     - name: Check vulnerable packages
       run: dotnet list Crosscutting.slnx package --vulnerable --include-transitive
     - name: Validate packages
-      run: dotnet pack Crosscutting.slnx --configuration $BUILD_CONFIG --no-build --no-restore --output packages
+      run: dotnet pack Crosscutting.slnx --configuration $BUILD_CONFIG --no-build --no-restore --output packages -p:Version=${{ steps.package-version.outputs.version }}
     - name: Upload coverage report
       if: always()
       uses: actions/upload-artifact@v7

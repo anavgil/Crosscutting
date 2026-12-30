@@ -7,18 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-30
+
 ### Added
 
 - Central Package Management via root `Directory.Packages.props`; package versions are declared only there.
 - Shared build and packaging settings in `Directory.Build.props` and `Directory.Build.targets`, including `TreatWarningsAsErrors`, SourceLink metadata, and NuGet package validation against baseline `2.0.1`.
 - Pull-request validation workflow `.github/workflows/ci.yml` with format check, tests, coverage collection (20% line floor), vulnerable-package audit, and package validation.
 - `CHANGELOG.md`, `SECURITY.md`, and `CONTRIBUTING.md`.
+- NuGet package metadata: central `Authors` and `PackageReleaseNotes`, plus per-package `PackageTags`.
 
 ### Changed
 
 - Updated MSTest from `4.0.1` to `4.5.3`.
 - Release workflows now pass the tag-derived `Version` to both build and pack so the assembly version inside each package matches the package version.
 - Added `.editorconfig` and `.gitattributes`; cleaned the formatting baseline and removed UTF-8 BOMs from tracked source, project, and solution files.
+- Migrated the solution file from `Crosscutting.sln` to `Crosscutting.slnx` and updated workflows and documentation.
 - Removed the empty `Crosscutting.Notifications` and `Crosscutting.Notifications.Abstractions` placeholder projects and the unused `GitAction-pipeline.yml` file.
 
 ## [2.0.1] - 2026-12-29
@@ -43,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated the solution to .NET 10 and reorganized the codebase into modular NuGet packages published as `ang-Crosscutting.*`.
 - Decoupled application dispatch behind `ICommandBus`, `IQueryBus`, and `IEventBus` with MediatR as the internal engine.
 
-[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v2.0.1.0...HEAD
+[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v2.0.2.0...HEAD
+[2.0.2]: https://github.com/anavgil/Crosscutting/compare/v2.0.1.0...v2.0.2.0
 [2.0.1]: https://github.com/anavgil/Crosscutting/compare/v2.0.0.0...v2.0.1.0
 [2.0.0]: https://github.com/anavgil/Crosscutting/releases/tag/v2.0.0.0

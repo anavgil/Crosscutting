@@ -9,6 +9,10 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="MSTest" />
     <PackageReference Include="Testcontainers.Redis" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>

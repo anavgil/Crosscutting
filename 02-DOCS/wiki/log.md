@@ -1,5 +1,10 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Complete wiki scaffolding
+- Added: `inbox/`, `raw/`, `raw/worklog/`, `audits/`, `attachments/` and `wiki/reports/`.
+- Added: `.rscignore`, `.gitignore`, `wiki/gaps.md`, `wiki/scores.json`, `wiki/.ingested.json` and `.base` views.
+- Created: `wiki/ftd/wiki-scaffolding.md` and indexed it.
+
 ## [2026-12-30] maintenance | Initial documentation index
 - Created: `wiki/index.md` cataloging the existing ftd, harness and sdd articles.
 - Created: `wiki/log.md` operation log.

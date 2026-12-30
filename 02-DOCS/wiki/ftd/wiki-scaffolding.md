@@ -2,8 +2,11 @@
 type: ftd
 title: Wiki Scaffolding
 description: Completes the 02-DOCS folder structure expected by the rsc wiki protocol.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: chore/wiki-scaffolding
+merged: 2026-12-30
 ---
 
 # Wiki Scaffolding
@@ -46,5 +49,4 @@ Complete the `02-DOCS/` layout expected by rsc so inbox ingestion, raw sources, 
 - Ignore checks: `02-DOCS/.obsidian/app.json` ignored by root `.gitignore`; `wiki/dashboard.html`, `audits/*.html` and `inbox/_processed/*` ignored by `02-DOCS/.gitignore`; `inbox/_processed/.gitkeep` remains trackable via negation.
 
 ## Next step
-
-Merge PR from `chore/wiki-scaffolding`.
+Fusionado en main el 2026-12-30 (cb73e08).

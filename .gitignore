@@ -456,3 +456,6 @@ FodyWeavers.xsd
 .opencode/commands/specify.md
 .opencode/commands/tasks.md
 .opencode/commands/verify.md
+
+# Obsidian local vault configuration
+02-DOCS/.obsidian/

@@ -67,7 +67,7 @@ Directory name, `.csproj` name, assembly name, and namespaces disagree in two pl
 
 ## Solution membership
 
-All 8 `.csproj` files are in `Crosscutting.slnx`: the 7 published packages plus `Crosscutting.Tests`. `Crosscutting.Domain` is pure domain primitives with no EF Core dependency; `ConfigurationEntityBase<T>` lives in `Crosscutting.Persistence` under `Crosscutting.Persistence.Configurations`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
+All 8 `.csproj` files are in `Crosscutting.slnx`: the 7 published packages plus `Crosscutting.Tests`. `Crosscutting.Domain` contains pure domain primitives (`EntityBase<TKey>`, `AggregateRoot<TKey>`, `ValueObject`, `StronglyTypedId<TValue>`, `IDomainEvent`) with no EF Core dependency; `ConfigurationEntityBase<T>` lives in `Crosscutting.Persistence` under `Crosscutting.Persistence.Configurations`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
 
 ## Dependency graph
 

@@ -229,6 +229,43 @@ public sealed class Order : AggregateRoot<Guid>
 IReadOnlyList<IDomainEvent> events = order.DequeueDomainEvents();
 ```
 
+Value objects derive from `ValueObject` and define equality through their components; strongly typed identifiers derive from `StronglyTypedId<TValue>` and support equality, ordering, conversion and JSON round-trips:
+
+```csharp
+using Crosscutting.Domain.Primitives;
+
+public sealed class Money : ValueObject
+{
+    public Money(decimal amount, string currency)
+    {
+        Amount = amount;
+        Currency = currency;
+    }
+
+    public decimal Amount { get; }
+    public string Currency { get; }
+
+    protected override IEnumerable<object?> GetEqualityComponents()
+    {
+        yield return Amount;
+        yield return Currency;
+    }
+}
+
+public sealed class OrderId : StronglyTypedId<Guid>
+{
+    public OrderId(Guid value) : base(value) { }
+}
+```
+
+For EF Core, map a strongly typed identifier with a value converter without adding EF references to `Crosscutting.Domain`:
+
+```csharp
+builder.Entity<Order>()
+    .Property(order => order.Id)
+    .HasConversion(id => id.Value, value => new OrderId(value));
+```
+
 EF configuration remains supported through `ConfigurationEntityBase<T>` in `ang-Crosscutting.Persistence`.
 
 ### 6. Middleware and endpoints

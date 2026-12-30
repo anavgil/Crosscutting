@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Value objects and strongly typed IDs
+- Created: `wiki/ftd/value-objects-strongly-typed-ids.md` and indexed it.
+- Updated: README domain primitives usage and CHANGELOG.
+
 ## [2026-12-30] maintenance | Aggregate root and domain events
 - Created: `wiki/ftd/aggregate-root-domain-events.md` and indexed it.
 - Updated: `CHANGELOG.md` and README domain usage.

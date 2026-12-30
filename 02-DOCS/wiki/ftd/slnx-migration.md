@@ -2,8 +2,11 @@
 type: ftd
 title: Solution .slnx Migration
 description: Migrates Crosscutting.sln to the XML-based Crosscutting.slnx format and updates workflows and docs.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/slnx-migration
+merged: 2026-12-30
 ---
 
 # Solution .slnx Migration
@@ -46,5 +49,4 @@ Replace the legacy `Crosscutting.sln` with the modern XML-based `Crosscutting.sl
 - All active workflow/document references updated; `Crosscutting.sln` removed.
 
 ## Next step
-
-Verify and open PR from `feat/slnx-migration`.
+Fusionado en main el 2026-12-30 (e91a683).

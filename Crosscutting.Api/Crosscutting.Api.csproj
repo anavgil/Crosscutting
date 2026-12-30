@@ -1,33 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <Title>Crosscutting.Api</Title>
     <PackageId>ang-$(AssemblyName)</PackageId>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <RepositoryUrl>https://github.com/anavgil/Crosscutting.git</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
     <Description>Api crosscutting concerns</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Explicito: Crosscutting.Api usa tipos ASP.NET Core sin ser Web SDK; antes dependia de la transitiva de Asp.Versioning -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="..\LICENSE">
-      <Pack>True</Pack>
-      <PackagePath>\</PackagePath>
-    </None>
-    <None Include="..\README.md">
-      <Pack>True</Pack>
-      <PackagePath>\</PackagePath>
-    </None>
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="True" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="True" PackagePath="\" />
+  </ItemGroup>
+</Project>

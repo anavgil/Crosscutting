@@ -2,8 +2,11 @@
 type: ftd
 title: Ignore Obsidian local configuration
 description: Ignores the local Obsidian vault configuration under 02-DOCS/.obsidian/.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: chore/ignore-obsidian
+merged: 2026-12-30
 ---
 
 # Ignore Obsidian local configuration
@@ -34,5 +37,4 @@ Keep machine-local Obsidian configuration out of `git status` and commits.
 - `git ls-files 02-DOCS/.obsidian` returns 0 tracked files.
 
 ## Next step
-
-Merge PR from `chore/ignore-obsidian`.
+Fusionado en main el 2026-12-30 (1765a70).

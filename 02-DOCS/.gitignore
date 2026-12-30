@@ -1,0 +1,6 @@
+# Obsidian per-machine state is ignored in the repository root .gitignore.
+# Regenerated / per-run surfaces
+wiki/dashboard.html
+audits/*.html
+inbox/_processed/*
+!inbox/_processed/.gitkeep

@@ -15,6 +15,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Release v2.0.2.0](ftd/release-v2.0.2.0.md) | Prepares and publishes patch release v2.0.2.0 (NuGet 2.0.2) for the six `ang-Crosscutting.*` packages. | 2026-12-30 | — |
 | [Solution .slnx Migration](ftd/slnx-migration.md) | Migrates `Crosscutting.sln` to XML-based `Crosscutting.slnx` and updates workflows and docs. | 2026-12-30 | — |
 | [Documentation Index and Log](ftd/wiki-index.md) | Adds `wiki/index.md` and `wiki/log.md` to catalog the existing documentation. | 2026-12-30 | — |
+| [Wiki Scaffolding](ftd/wiki-scaffolding.md) | Completes the `02-DOCS/` structure expected by rsc: inbox, raw, audits, attachments, reports and wiki metadata. | 2026-12-30 | — |
 
 ## harness
 

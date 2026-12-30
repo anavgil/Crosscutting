@@ -34,11 +34,11 @@ Publish a patch release of the six `ang-Crosscutting.*` packages with the build,
 - [x] `CHANGELOG.md` prepared for `2.0.2`.
 - [x] FTD created in `02-DOCS/wiki/ftd/release-v2.0.2.0.md`.
 - [x] Local gates pass with version `2.0.2.0`.
-- [ ] Release PR merged.
-- [ ] Tag `v2.0.2.0` created and pushed on `main`.
-- [ ] Six release workflows succeed.
-- [ ] NuGet `2.0.2` confirmed for all six packages.
-- [ ] Post-release PR bumps `PackageValidationBaselineVersion` to `2.0.2`.
+- [x] Release PR merged.
+- [x] Tag `v2.0.2.0` created and pushed on `main`.
+- [x] Six release workflows succeed.
+- [x] NuGet `2.0.2` confirmed for all six packages.
+- [x] Post-release PR bumps `PackageValidationBaselineVersion` to `2.0.2`.
 
 ## Evidence
 
@@ -47,7 +47,10 @@ Publish a patch release of the six `ang-Crosscutting.*` packages with the build,
 - Tests: 16 passed, 1 Redis container test skipped locally without Docker.
 - Pack smoke with `-p:Version=2.0.2.0`: all 6 packages created as `2.0.2` and package validation against baseline `2.0.1` passed.
 - Inspected `ang-Crosscutting.Common.2.0.2.nupkg`: nuspec version `2.0.2`, authors `anavgil`, release notes set; DLL assembly version `2.0.2.0`.
-- Remaining: merge release PR, push tag `v2.0.2.0`, verify workflows and NuGet, bump validation baseline.
+- Release PR merged into `main` at `26ef7a0`; annotated tag `v2.0.2.0` created and pushed.
+- All 6 tag-triggered workflows (`Crosscutting-Common`, `Crosscutting-Application`, `Crosscutting-Api`, `Crosscutting-Cache`, `Crosscutting-Persistence`, `Crosscutting-Persistence-Abstractions`) completed with `success`.
+- NuGet flat-container confirmed version `2.0.2` for all six package IDs.
+- Post-release baseline bump (`PackageValidationBaselineVersion=2.0.2`): restore downloaded the published `2.0.2` baseline packages; Release build 0 warnings/0 errors; tests 16 passed/1 skipped; format gate exit 0; `dotnet pack -p:Version=2.0.2.0` produced all 6 packages and passed package validation against baseline `2.0.2`.
 
 ## Next step
-Fusionado en main el 2026-12-30 (26ef7a0).
+Merge the post-release baseline-bump PR from `chore/post-release-2.0.2`.

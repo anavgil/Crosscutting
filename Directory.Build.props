@@ -19,6 +19,6 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
 
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>2.0.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>2.0.2</PackageValidationBaselineVersion>
   </PropertyGroup>
 </Project>

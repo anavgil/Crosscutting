@@ -64,7 +64,19 @@ builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
 | `SetOpenTelemetry()` | Traces + metrics exported over OTLP/gRPC (`ObservabilityOptions.CollectorUrl`, default `http://localhost:4317`), with ASP.NET Core and HttpClient instrumentation |
 | `SetApiVersioning()` | Asp.Versioning with URL-segment and `X-Api-Version` header readers, versions reported through the API explorer |
 
-Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`) and routing. CORS uses explicit origins from `CorsOptions`; wildcard origins require explicit opt-in.
+Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`) and routing.
+
+The exception pipeline maps domain-neutral exceptions to stable HTTP problem details:
+
+- `BadHttpRequestException` and `ArgumentException` → 400.
+- `CustomValidationException` → 400 with structured `errors` containing `Property`, `Error` and `Severity`.
+- `UnauthorizedException` → 401.
+- `ForbiddenException` → 403.
+- `NotFoundException` → 404.
+- `ConflictException` and `InvalidOperationException` → 409.
+- Unknown exceptions → 500.
+
+Every mapped problem includes `correlationId` and `traceId` where available. `ExceptionProblemDetailsMapper` is public for consistent custom handlers; it should not expose inner exception messages or stack traces. CORS uses explicit origins from `CorsOptions`; wildcard origins require explicit opt-in.
 
 > ⚠️ `SetOpenTelemetry()` registers `ObservabilityOptions` with fail-fast validation. Missing `ServiceName` or an invalid/non-absolute HTTP(S) `CollectorUrl` prevents startup:
 >

@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Messaging;
+namespace Crosscutting.Application.Messaging.Abstractions;
 
 /// <summary>
 /// Identifies an application event that can be published through <see cref="IEventBus"/>.

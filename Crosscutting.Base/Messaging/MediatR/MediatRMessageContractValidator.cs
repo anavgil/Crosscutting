@@ -1,5 +1,5 @@
 using System.Reflection;
-using Crosscutting.Application.Messaging;
+using Crosscutting.Application.Messaging.Abstractions;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

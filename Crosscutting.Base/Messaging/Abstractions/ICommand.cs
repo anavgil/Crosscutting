@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Messaging;
+namespace Crosscutting.Application.Messaging.Abstractions;
 
 /// <summary>
 /// Identifies a command that, when dispatched, produces a result of type <typeparamref name="TResult"/>.

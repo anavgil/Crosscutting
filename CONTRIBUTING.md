@@ -12,15 +12,15 @@ Thanks for contributing to Crosscutting.
 Run the same checks locally:
 
 ```bash
-dotnet restore Crosscutting.sln
-dotnet format Crosscutting.sln
-dotnet build Crosscutting.sln -c Release
-dotnet test Crosscutting.sln -c Release --no-build --no-restore
+dotnet restore Crosscutting.slnx
+dotnet format Crosscutting.slnx
+dotnet build Crosscutting.slnx -c Release
+dotnet test Crosscutting.slnx -c Release --no-build --no-restore
 ```
 
 Requirements:
 
-- `dotnet format Crosscutting.sln --verify-no-changes --no-restore` passes.
+- `dotnet format Crosscutting.slnx --verify-no-changes --no-restore` passes.
 - Release build has 0 warnings and 0 errors (`TreatWarningsAsErrors` is enabled).
 - Tests pass; the Redis container test runs on GitHub Ubuntu runners.
 

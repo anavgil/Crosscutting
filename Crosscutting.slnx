@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Croscutting.Common/Crosscutting.Common.csproj" />
+  <Project Path="Crosscutting.Api/Crosscutting.Api.csproj" />
+  <Project Path="Crosscutting.Base/Crosscutting.Application.csproj" />
+  <Project Path="Crosscutting.Cache/Crosscutting.Cache.csproj" />
+  <Project Path="Crosscutting.Domain/Crosscutting.Domain.csproj" />
+  <Project Path="Crosscutting.Persistence.Abstractions/Crosscutting.Persistence.Abstractions.csproj" />
+  <Project Path="Crosscutting.Persistence/Crosscutting.Persistence.csproj" />
+  <Project Path="Crosscutting.Tests/Crosscutting.Tests.csproj" />
+</Solution>

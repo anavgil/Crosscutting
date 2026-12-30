@@ -4,9 +4,9 @@
 
 ## Verify
 
-- Tests: `dotnet test Crosscutting.sln -c Release --no-restore` (MSTest; Redis Testcontainers require Docker and are inconclusive locally when unavailable).
-- Only check available: `dotnet build Crosscutting.sln` → expected **0 errors, 0 warnings** (any `NU1902`/`NU1903` means a package pin regressed). Release gate before publishing: `dotnet build Crosscutting.sln -c Release`.
-- Format gate: `dotnet format Crosscutting.sln --verify-no-changes --no-restore` must exit 0; CI runs it in `ci.yml`.
+- Tests: `dotnet test Crosscutting.slnx -c Release --no-restore` (MSTest; Redis Testcontainers require Docker and are inconclusive locally when unavailable).
+- Only check available: `dotnet build Crosscutting.slnx` → expected **0 errors, 0 warnings** (any `NU1902`/`NU1903` means a package pin regressed). Release gate before publishing: `dotnet build Crosscutting.slnx -c Release`.
+- Format gate: `dotnet format Crosscutting.slnx --verify-no-changes --no-restore` must exit 0; CI runs it in `ci.yml`.
 - SDK installed is .NET 10 (`net10.0` targeting packs local). No `global.json` — do not change `TargetFramework` to match a future SDK.
 - Pack smoke test: `dotnet pack Croscutting.Common/Crosscutting.Common.csproj -c Release` → must produce `ang-*.nupkg` with `lib/net10.0/` + embedded `LICENSE`/`README.md`.
 
@@ -28,8 +28,8 @@
 ## Editor configuration
 
 - `.editorconfig` is the shared C#/project formatting source of truth; `.gitattributes` enforces LF and text handling.
-- The formatting baseline is clean: `dotnet format Crosscutting.sln --verify-no-changes --no-restore` must pass and runs in `ci.yml`.
-- Fix formatting with `dotnet format Crosscutting.sln` before pushing; do not reintroduce UTF-8 BOMs.
+- The formatting baseline is clean: `dotnet format Crosscutting.slnx --verify-no-changes --no-restore` must pass and runs in `ci.yml`.
+- Fix formatting with `dotnet format Crosscutting.slnx` before pushing; do not reintroduce UTF-8 BOMs.
 
 ## Documentation
 
@@ -67,7 +67,7 @@ Directory name, `.csproj` name, assembly name, and namespaces disagree in two pl
 
 ## Solution membership
 
-All 8 `.csproj` files are in `Crosscutting.sln`: the 6 published packages plus `Crosscutting.Domain` and `Crosscutting.Tests`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
+All 8 `.csproj` files are in `Crosscutting.slnx`: the 6 published packages plus `Crosscutting.Domain` and `Crosscutting.Tests`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
 
 ## Dependency graph
 

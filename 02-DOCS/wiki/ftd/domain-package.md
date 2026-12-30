@@ -2,8 +2,12 @@
 type: ftd
 title: Domain Package
 description: Publishes ang-Crosscutting.Domain as a pure domain package and moves EF configuration support to Persistence.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/domain-package
+merged: 2026-12-30
+merged_by: Alberto Navarro Gil
 ---
 
 # Domain Package
@@ -48,5 +52,4 @@ Expose the domain base types to consumers as a NuGet package while keeping the D
 - Before the next tag release, add a NuGet Trusted Publishing policy for workflow file `domain.yml`; re-enable package validation for Domain after its first NuGet publication.
 
 ## Next step
-
-Merge PR from `feat/domain-package`; register the `domain.yml` Trusted Publishing policy before publishing a tag.
+Fusionado en main el 2026-12-30 (0ce4dbf).

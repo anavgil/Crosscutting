@@ -36,11 +36,11 @@ Publish a minor release of the seven `ang-Crosscutting.*` packages with the new 
 - [x] `CHANGELOG.md` prepared for `2.1.0`.
 - [x] FTD created in `02-DOCS/wiki/ftd/release-v2.1.0.0.md`.
 - [x] Local gates pass with version `2.1.0.0`.
-- [ ] Release PR merged.
-- [ ] Tag `v2.1.0.0` created and pushed on `main`.
-- [ ] Seven release workflows succeed.
-- [ ] NuGet `2.1.0` confirmed for all seven packages.
-- [ ] Post-release PR bumps `PackageValidationBaselineVersion` to `2.1.0` and re-enables validation for Domain.
+- [x] Release PR merged.
+- [x] Tag `v2.1.0.0` created and pushed on `main`.
+- [x] Seven release workflows succeed.
+- [x] NuGet `2.1.0` confirmed for all seven packages.
+- [x] Post-release PR bumps `PackageValidationBaselineVersion` to `2.1.0` and re-enables validation for Domain.
 
 ## Evidence
 
@@ -50,6 +50,11 @@ Publish a minor release of the seven `ang-Crosscutting.*` packages with the new 
 - Vulnerability audit: all 8 projects report no vulnerable packages.
 - Pack with `-p:Version=2.1.0.0`: all 7 packages created as NuGet `2.1.0`; nuspec versions confirmed `2.1.0` for Api, Application, Cache, Common, Domain, Persistence and Persistence.Abstractions.
 - Wiki index: 34 links for 34 articles; no broken, missing or extra links.
+- Release PR merged into `main` at `f9c9758`; annotated tag `v2.1.0.0` created and pushed.
+- All 7 tag-triggered workflows (`Crosscutting-Common`, `Crosscutting-Application`, `Crosscutting-Api`, `Crosscutting-Cache`, `Crosscutting-Persistence`, `Crosscutting-Persistence-Abstractions`, `Crosscutting-Domain`) completed with `success`.
+- NuGet flat-container confirmed version `2.1.0` for all seven package IDs, including the new `ang-crosscutting.domain` (`2.1.0`).
+- After the first tag run reported success, NuGet did not show the new versions after ~15 minutes; the tag was re-pushed unchanged, all seven workflows succeeded again, and NuGet indexing eventually exposed `2.1.0` for all seven packages.
+- Post-release baseline bump (`PackageValidationBaselineVersion=2.1.0`) and Domain validation re-enabled (`EnablePackageValidation=true`): restore downloaded the published `ang-crosscutting.domain` 2.1.0 baseline; format gate exit 0; Release build 0 warnings/0 errors; tests 17 passed/1 skipped; vulnerability audit clean; `dotnet pack -p:Version=2.1.0.0` produced all 7 packages and passed package validation against baseline `2.1.0`.
 
 ## Next step
-Fusionado en main el 2026-12-30 (f9c9758).
+Merge the post-release baseline-bump PR from `chore/post-release-2.1.0`.

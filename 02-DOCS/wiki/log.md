@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Release v2.1.0.0 published
+- Published: NuGet `2.1.0` for all seven packages including `ang-Crosscutting.Domain`.
+- Updated: `PackageValidationBaselineVersion` to `2.1.0` and re-enabled package validation for Domain.
+
 ## [2026-12-30] maintenance | Release v2.1.0.0
 - Created: `wiki/ftd/release-v2.1.0.0.md` and indexed it.
 - Updated: `CHANGELOG.md` prepared for `2.1.0`.

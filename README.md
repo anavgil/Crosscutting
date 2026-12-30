@@ -21,13 +21,14 @@ Published from this repository (package id = `ang-<assembly>`):
 | Package | Project | Contents |
 |---|---|---|
 | `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, `CustomValidationException` |
+| `ang-Crosscutting.Domain` | `Crosscutting.Domain/` | Identity-based entity base and domain primitives (no EF Core dependency) |
 | `ang-Crosscutting.Application` | `Crosscutting.Base/` | MediatR behaviors, FluentValidation, Mapster, API messages/DTOs |
 | `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, middlewares, endpoints, observability |
 | `ang-Crosscutting.Persistence` | `Crosscutting.Persistence/` | Repository, unit of work, specifications, pagination |
 | `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
 | `ang-Crosscutting.Cache` | `Crosscutting.Cache/` | Hybrid Cache (`GetOrCreateAsync`, Set/Get/Remove, Redis or in-memory L2) |
 
-`Crosscutting.Domain` is part of the solution but is **not** published to NuGet.
+`Crosscutting.Tests` is part of the solution but is **not** published to NuGet.
 
 ## Requirements
 
@@ -143,9 +144,11 @@ Resolves a scoped `IUnitOfWork` → `GetRepository<TEntity>()` → `IRepository<
 
 > The page number is **1-based**: `ToPagedListAsync` computes `Skip((page - 1) * pageSize)`, so passing `0` would throw.
 
-Entity configuration base class (in `Crosscutting.Domain`):
+Entity configuration base class (in `Crosscutting.Persistence`, namespace `Crosscutting.Persistence.Configurations`):
 
 ```csharp
+using Crosscutting.Persistence.Configurations;
+
 public class ProductConfiguration : ConfigurationEntityBase<Product>
 {
     protected override string[] KeyPropertyNames => [nameof(Product.Id)];
@@ -190,9 +193,11 @@ await cache.RemoveByTagAsync("products");
 
 ### Domain identity
 
-Reusable domain entities can derive from `EntityBase<TKey>`:
+Reusable domain entities can derive from `EntityBase<TKey>` from `ang-Crosscutting.Domain`:
 
 ```csharp
+using Crosscutting.Domain.Entities;
+
 public sealed class Order : EntityBase<Guid>
 {
     private Order() { }
@@ -201,7 +206,7 @@ public sealed class Order : EntityBase<Guid>
 }
 ```
 
-EF configuration remains supported through `ConfigurationEntityBase<T>`.
+EF configuration remains supported through `ConfigurationEntityBase<T>` in `ang-Crosscutting.Persistence`.
 
 ### 6. Middleware and endpoints
 
@@ -221,7 +226,8 @@ app.MapEndpoints();   // maps every registered IEndpoint (optionally into a Rout
 | `Croscutting.Common/` | `Crosscutting.Common` | Directory name is misspelled on purpose — renaming breaks CI `PROJECT_PATH` and `ProjectReference` paths |
 | `Crosscutting.Base/` | `Crosscutting.Application` | Directory and assembly names intentionally differ |
 | `Crosscutting.Api/` | `Crosscutting.Api` | `Microsoft.NET.Sdk` + explicit `FrameworkReference: Microsoft.AspNetCore.App` |
-| `Crosscutting.Cache/`, `Crosscutting.Domain/`, `Crosscutting.Persistence*/` | same as directory | `Crosscutting.Domain` is not published to NuGet |
+| `Crosscutting.Cache/`, `Crosscutting.Persistence*/` | same as directory | Published EF Core and caching packages |
+| `Crosscutting.Domain/` | `Crosscutting.Domain` | Published pure domain package (`ang-Crosscutting.Domain`); no EF Core dependency |
 | `Crosscutting.Tests/` | `Crosscutting.Tests` | MSTest test suite; not published |
 
 ## Building and testing
@@ -236,7 +242,7 @@ dotnet build Crosscutting.slnx -c Release   # required before publishing
 The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.
 
 - `ci.yml` validates pull requests with Release build, `dotnet format --verify-no-changes`, tests plus coverage report, vulnerable-package audit, and package validation.
-- Six GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
+- Seven GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.
 
 ## Notable version pins

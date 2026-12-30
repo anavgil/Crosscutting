@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Crosscutting.Domain.Configurations;
+namespace Crosscutting.Persistence.Configurations;
 
 public abstract class ConfigurationEntityBase<T> : IEntityTypeConfiguration<T>
     where T : class

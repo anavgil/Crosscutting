@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Domain package
+- Created: `wiki/ftd/domain-package.md` and indexed it.
+- Updated: published package catalog from six to seven packages.
+
 ## [2026-12-30] maintenance | Complete wiki scaffolding
 - Added: `inbox/`, `raw/`, `raw/worklog/`, `audits/`, `attachments/` and `wiki/reports/`.
 - Added: `.rscignore`, `.gitignore`, `wiki/gaps.md`, `wiki/scores.json`, `wiki/.ingested.json` and `.base` views.

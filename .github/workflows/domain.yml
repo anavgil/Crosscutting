@@ -1,0 +1,64 @@
+# This workflow will build a .NET project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
+
+name: Crosscutting-Domain
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - Crosscutting.Domain/**
+    tags:
+      - "v*"
+  # pull_request:
+  #   branches: [ "main" ]
+
+env:
+  BUILD_CONFIG: 'Release'
+  ContinuousIntegrationBuild: 'true'
+  PROJECT_PATH: 'Crosscutting.Domain/Crosscutting.Domain.csproj'
+  NUGET_SOURCE_PATH: 'https://api.nuget.org/v3/index.json'
+  PACKAGE_OUTPUT_DIRECTORY: ${{ github.workspace}}/domain/output
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore solution dependencies
+      run: dotnet restore Crosscutting.slnx
+    - name: Test solution
+      run: dotnet test Crosscutting.slnx --configuration $BUILD_CONFIG --no-restore
+    - name: Restore package dependencies
+      run: dotnet restore ${{ env.PROJECT_PATH }}
+    - name: 'Get Version'
+      id: version
+      shell: bash
+      run: |
+        if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+          version="${GITHUB_REF_NAME#v}"
+        else
+          version="1.0.0"
+        fi
+        echo "version-without-v=${version}" >> "${GITHUB_OUTPUT}"
+    - name: Build
+      run: dotnet build ${{ env.PROJECT_PATH }} --configuration $BUILD_CONFIG --no-restore -p:Version=${{ steps.version.outputs.version-without-v }}
+    - name: pack nuget packages
+      if: startsWith(github.ref, 'refs/tags/')
+      run: dotnet pack ${{ env.PROJECT_PATH }} --output ${{ env.PACKAGE_OUTPUT_DIRECTORY}} --no-restore --no-build -p:Version=${{ steps.version.outputs.version-without-v }}
+    - name: NuGet login (OIDC -> temp API key)
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: NuGet/login@v1.2.0
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+    - name: upload nuget package
+      if: startsWith(github.ref, 'refs/tags/')
+      run: dotnet nuget push ${{ env.PACKAGE_OUTPUT_DIRECTORY}}/*.nupkg --source ${{ env.NUGET_SOURCE_PATH }} --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --skip-duplicate --no-service-endpoint

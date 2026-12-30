@@ -1,6 +1,8 @@
 using Crosscutting.Persistence.Abstractions.UoW;
+using Crosscutting.Persistence.Configurations;
 using Crosscutting.Persistence.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Crosscutting.Tests;
@@ -65,6 +67,32 @@ public sealed class PersistenceTests
 
         Assert.HasCount(1, sqlMethods);
         Assert.AreEqual(typeof(System.FormattableString), sqlMethods[0].GetParameters()[0].ParameterType);
+    }
+
+    [TestMethod]
+    public void ConfigurationEntityBase_configures_primary_key_and_append_hook()
+    {
+        var builder = new ModelBuilder();
+        var configuration = new PTestProductConfiguration();
+        var entityBuilder = builder.Entity<PTestProduct>();
+
+        configuration.Configure(entityBuilder);
+
+        var entityType = builder.Model.FindEntityType(typeof(PTestProduct));
+        Assert.IsNotNull(entityType);
+        Assert.AreEqual(nameof(PTestProduct.Id), entityType.FindPrimaryKey()!.Properties.Single().Name);
+        Assert.IsTrue(configuration.AppendCalled);
+    }
+}
+
+public sealed class PTestProductConfiguration : ConfigurationEntityBase<PTestProduct>
+{
+    public bool AppendCalled { get; private set; }
+
+    public override void AppendConfig(EntityTypeBuilder<PTestProduct> builder)
+    {
+        AppendCalled = true;
+        builder.Property(p => p.Name).HasMaxLength(100);
     }
 }
 

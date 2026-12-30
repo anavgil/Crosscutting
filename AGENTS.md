@@ -12,18 +12,18 @@
 
 ## CI (real, under `.github/workflows/`)
 
-- 6 workflows (Common, Application/Base, Api, Cache, Persistence, Persistence.Abstractions): `dotnet-version: 10.0.x` (keep in sync with the TFM), `restore → build` on every push to `main` touching their `paths:` (project dir + direct dependencies, e.g. Api also rebuilds when Common changes). `Get Version → pack → nuget push` are gated with `if: startsWith(github.ref, 'refs/tags/')` — **NuGet only receives packages from tags `v*`** (version extracted from `GITHUB_REF_NAME`).
+- 7 workflows (Common, Application/Base, Api, Cache, Persistence, Persistence.Abstractions, Domain): `dotnet-version: 10.0.x` (keep in sync with the TFM), `restore → build` on every push to `main` touching their `paths:` (project dir + direct dependencies, e.g. Api also rebuilds when Common changes). `Get Version → pack → nuget push` are gated with `if: startsWith(github.ref, 'refs/tags/')` — **NuGet only receives packages from tags `v*`** (version extracted from `GITHUB_REF_NAME`).
 - Publishing uses **NuGet Trusted Publishing (OIDC)**, not API keys: each job declares `permissions: {contents: read, id-token: write}` and runs `NuGet/login@v1` (input `secrets.NUGET_USER` = nuget.org profile name) right before `dotnet nuget push`, which then uses `${{ steps.login.outputs.NUGET_API_KEY }}` (short-lived, 1 h, single use). nuget.org needs one Trusted Publishing policy per workflow **file name** (`common.yml`, …) for repo `anavgil/Crosscutting`; if `NUGET_USER` or a policy is missing, the push step fails with 401/403. The old `NUGET_APIKEY` secret is obsolete.
 - Keep `paths:` in sync with real directories (note `Croscutting.Common` misspelling) — a wrong pattern silently disables push validation (the old `Crosscutting.Common` pattern never matched and no push ever built).
-- `.github/workflows/ci.yml` runs on `pull_request` to `main` (and manual dispatch) with `contents: read` only (no `id-token: write`, no publishing): restore, Release build, format verification, tests with `coverlet.collector` coverage (20% line-coverage floor), `dotnet list package --vulnerable --include-transitive`, and package validation via `dotnet pack`. Keep NuGet publication exclusively in the six release workflows.
+- `.github/workflows/ci.yml` runs on `pull_request` to `main` (and manual dispatch) with `contents: read` only (no `id-token: write`, no publishing): restore, Release build, format verification, tests with `coverlet.collector` coverage (20% line-coverage floor), `dotnet list package --vulnerable --include-transitive`, and package validation via `dotnet pack`. Keep NuGet publication exclusively in the seven release workflows.
 
 ## Build and packaging
 
 - Shared project/package properties live in root `Directory.Build.props`; `LICENSE`/`README.md` pack items for packable projects live in `Directory.Build.targets`. Do not duplicate `TargetFramework`/`Nullable`/`ImplicitUsings`/repository metadata in `.csproj`.
 - `TreatWarningsAsErrors=true` is global; keep the solution at 0 warnings and 0 errors.
-- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=2.0.2`. Bump the baseline after publishing a new release once that version exists on NuGet.
+- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=2.0.2`. Bump the baseline after publishing a new release once that version exists on NuGet. `Crosscutting.Domain` overrides it to `false` for its first publish because no baseline exists yet; re-enable after the first Domain package is available on NuGet.
 - Release workflows compute `Version` before build and pass the same `-p:Version=...` to both build and pack (`--no-build`), so the assembly version inside the `.nupkg` matches the package version. Do not override only `PackageVersion` at pack time.
-- `Crosscutting.Tests` and `Crosscutting.Domain` must stay `IsPackable=false`.
+- `Crosscutting.Tests` must stay `IsPackable=false`; `Crosscutting.Domain` is a published package.
 
 ## Editor configuration
 
@@ -67,7 +67,7 @@ Directory name, `.csproj` name, assembly name, and namespaces disagree in two pl
 
 ## Solution membership
 
-All 8 `.csproj` files are in `Crosscutting.slnx`: the 6 published packages plus `Crosscutting.Domain` and `Crosscutting.Tests`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
+All 8 `.csproj` files are in `Crosscutting.slnx`: the 7 published packages plus `Crosscutting.Tests`. `Crosscutting.Domain` is pure domain primitives with no EF Core dependency; `ConfigurationEntityBase<T>` lives in `Crosscutting.Persistence` under `Crosscutting.Persistence.Configurations`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
 
 ## Dependency graph
 
@@ -75,7 +75,8 @@ All 8 `.csproj` files are in `Crosscutting.slnx`: the 6 published packages plus 
 - `Crosscutting.Application` (in `Crosscutting.Base/`) → Common
 - `Crosscutting.Cache` → Common
 - `Crosscutting.Persistence` → `Crosscutting.Persistence.Abstractions`
-- `Crosscutting.Domain` → EF Core (package only); Common, Persistence.Abstractions → no project references
+- `Crosscutting.Domain` → no project or package references (pure BCL); Common, Persistence.Abstractions → no project references
+- Do not add a ProjectReference from Domain to Persistence or Common; infrastructure may depend on Domain, never the reverse.
 
 Common is the root of everything that has references — keep it dependency-light. TFM changes must respect this graph: a `net8.0` project cannot reference a `net10.0` one, so bump dependents together with their dependencies.
 
@@ -88,7 +89,7 @@ Common is the root of everything that has references — keep it dependency-ligh
 - The buses propagate cancellation tokens to handlers and pipeline behaviors. `ValidationPipelineBehavior` throws `CustomValidationException`; it does not translate arbitrary handler exceptions. Event collections are published sequentially, not transactionally.
 - Removing or replacing MediatR is a product-level implementation decision: keep `ICommandBus/IQueryBus/IEventBus` as the application-facing API, replace adapters in `Crosscutting.Base/Messaging/MediatR/`, and migrate concrete MediatR contracts/handlers together. Do not leak `IMediator` or `IPublisher` into application call sites.
 - Persistence rule: `IUnitOfWork.Rollback()` reloads tracked Modified/Deleted entities and detaches Added entities; `RollbackAsync(...)` is preferred. `Dispose()` never disposes the injected `DbContext`; DI owns context lifetime. Raw SQL uses only `FormattableString`—string overloads must not return.
-- NuGet packages are prefixed `PackageId = ang-$(AssemblyName)` (→ `ang-Crosscutting.Common`, …), set in Api, Application, Cache, Common, Persistence, Persistence.Abstractions — exactly the projects CI publishes. Those projects embed the root `..\LICENSE` and `..\README.md`, so do not move or rename them.
+- NuGet packages are prefixed `PackageId = ang-$(AssemblyName)` (→ `ang-Crosscutting.Common`, …), set in Api, Application, Cache, Common, Domain, Persistence, Persistence.Abstractions — exactly the projects CI publishes. Those projects embed the root `..\LICENSE` and `..\README.md`, so do not move or rename them.
 - `Crosscutting.Api` is `Microsoft.NET.Sdk` (not Web) but uses ASP.NET Core types via an **explicit** `<FrameworkReference Include="Microsoft.AspNetCore.App" />` — keep it, it is not redundant.
 - This directory is a real git clone of `https://github.com/anavgil/Crosscutting.git` (it was previously a copy without `.git`/`.gitignore`/`.github`). Work on a branch; `bin/`/`obj/` are gitignored — never edit generated files there.
 

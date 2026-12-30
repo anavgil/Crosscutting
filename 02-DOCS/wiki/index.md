@@ -1,0 +1,57 @@
+# Knowledge Base Index
+
+## ftd
+
+Feature-driven development records: intent, scope, checklist, evidence and outcome.
+
+| Article | Summary | Updated | Score |
+|---------|---------|---------|-------|
+| [Build and Packaging Hardening](ftd/build-packaging-hardening.md) | Centralizes shared build/package properties, aligns assembly version with release tag, enables NuGet package validation. | 2026-12-30 | — |
+| [Central Package Management](ftd/central-package-management.md) | Moves NuGet package versions into root `Directory.Packages.props` (Central Package Management). | 2026-12-30 | — |
+| [CI Validation on Pull Requests and Coverage](ftd/ci-pr-validation.md) | Adds read-only PR validation with tests, coverage floor, vulnerability audit and package validation. | 2026-12-30 | — |
+| [Documentation, Metadata and Cleanup](ftd/docs-metadata-cleanup.md) | Adds changelog/security/contributing docs, enriches NuGet metadata, removes empty notification placeholders. | 2026-12-30 | — |
+| [Formatting Baseline and Git Attributes](ftd/formatting-baseline.md) | Cleans the `dotnet format` baseline, gates format verification in CI and adds `.gitattributes`. | 2026-12-30 | — |
+| [Ignore Obsidian local configuration](ftd/ignore-obsidian.md) | Ignores local Obsidian vault configuration under `02-DOCS/.obsidian/`. | 2026-12-30 | — |
+| [Release v2.0.2.0](ftd/release-v2.0.2.0.md) | Prepares and publishes patch release v2.0.2.0 (NuGet 2.0.2) for the six `ang-Crosscutting.*` packages. | 2026-12-30 | — |
+| [Solution .slnx Migration](ftd/slnx-migration.md) | Migrates `Crosscutting.sln` to XML-based `Crosscutting.slnx` and updates workflows and docs. | 2026-12-30 | — |
+| [Documentation Index and Log](ftd/wiki-index.md) | Adds `wiki/index.md` and `wiki/log.md` to catalog the existing documentation. | 2026-12-30 | — |
+
+## harness
+
+Control-plane profile, accepted harness plan and recorded decisions for this workspace.
+
+| Article | Summary | Updated | Score |
+|---------|---------|---------|-------|
+| [Harness decisions](harness/decisions.md) | Append-only record of accepted harness plan, project kind, SDD and stack decisions. | 2026-12-29 | — |
+| [Accepted harness plan](harness/installation-plan.md) | Plan of selected agents, skills, guards, tools and routing for this workspace. | 2026-12-29 | — |
+| [User profile](harness/user-profile.md) | Working preferences: technical level, project kind and goal. | 2026-12-29 | — |
+
+## sdd
+
+Spec-driven development artifacts: constitution, specs, plans and task checklists.
+
+| Article | Summary | Updated | Score |
+|---------|---------|---------|-------|
+| [Crosscutting — Constitution](sdd/constitution.md) | Ratified non-negotiable architecture, security, platform and delivery rules. | 2026-12-29 | — |
+| [Spec: P1 Audit Remediation](sdd/spec-p1-audit.md) | Problem and goals for configurable CORS/security headers, OTel validation and removing EF8 lineage. | 2026-12-29 | — |
+| [Plan: P1 Audit Remediation](sdd/plan-p1-audit.md) | Implementation plan for CORS, security headers, OTel validator and dependency cleanup. | 2026-12-29 | — |
+| [Tasks: P1 Audit Remediation](sdd/tasks-p1-audit.md) | Checklist of P1 remediation tasks and completion state. | 2026-12-29 | — |
+| [Spec: P2 Cache Configuration](sdd/spec-p2-cache.md) | Goals for Redis settings binding/validation and memory fallback. | 2026-12-29 | — |
+| [Plan: P2 Cache Configuration](sdd/plan-p2-cache.md) | Plan for options binding, validators and configuration overloads. | 2026-12-29 | — |
+| [Tasks: P2 Cache Configuration](sdd/tasks-p2-cache.md) | Checklist for Redis validator, overloads, fallback and smoke checks. | 2026-12-29 | — |
+| [Spec: P2 MediatR Validation](sdd/spec-p2-mediatr.md) | Startup validation requirements for commands, queries and events. | 2026-12-29 | — |
+| [Plan: P2 MediatR Validation](sdd/plan-p2-mediatr.md) | Plan for the message contract validator and hosted startup registration. | 2026-12-29 | — |
+| [Tasks: P2 MediatR Validation](sdd/tasks-p2-mediatr.md) | Checklist for validator, buses, diagnostics and consumer smoke. | 2026-12-29 | — |
+| [Spec: P2 Persistence Remediation](sdd/spec-p2-persistence.md) | Goals for real rollback, safe raw SQL and `DbContext` ownership. | 2026-12-29 | — |
+| [Plan: P2 Persistence Remediation](sdd/plan-p2-persistence.md) | Plan for rollback semantics, SQL restrictions and disposal ownership. | 2026-12-29 | — |
+| [Tasks: P2 Persistence Remediation](sdd/tasks-p2-persistence.md) | Checklist for rollback, SQL API removal, ownership and smoke tests. | 2026-12-29 | — |
+| [Spec: P3 Domain, Notifications and Nullability](sdd/spec-p3-domain-nullability.md) | Goals for domain primitives, placeholder decision and NRT alignment. | 2026-12-29 | — |
+| [Plan: P3 Domain, Notifications and Nullability](sdd/plan-p3-domain-nullability.md) | Plan for `EntityBase`, nullability and placeholder handling. | 2026-12-29 | — |
+| [Tasks: P3 Domain, Notifications and Nullability](sdd/tasks-p3-domain-nullability.md) | Checklist for `EntityBase`, tests and NRT enablement. | 2026-12-29 | — |
+| [Spec: P3 Test Infrastructure](sdd/spec-p3-tests.md) | Goals for MSTest coverage across core P1/P2 behavior. | 2026-12-29 | — |
+| [Plan: P3 Test Infrastructure](sdd/plan-p3-tests.md) | Plan for test project, dependencies and test coverage. | 2026-12-29 | — |
+| [Tasks: P3 Test Infrastructure](sdd/tasks-p3-tests.md) | Checklist for test project, cases and CI test step. | 2026-12-29 | — |
+
+> **Score**: composite quality score (inbound links, source count, cited count,
+> freshness; minus conflicts and orphan penalty). Regenerated on every
+> Maintenance Pass.

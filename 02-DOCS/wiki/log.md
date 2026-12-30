@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | End-to-end correlation ID
+- Created: `wiki/ftd/correlation-id.md` and indexed it.
+- Updated: README usage, CHANGELOG and API/application correlation documentation.
+
 ## [2026-12-30] maintenance | Value objects and strongly typed IDs
 - Created: `wiki/ftd/value-objects-strongly-typed-ids.md` and indexed it.
 - Updated: README domain primitives usage and CHANGELOG.

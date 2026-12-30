@@ -272,12 +272,37 @@ EF configuration remains supported through `ConfigurationEntityBase<T>` in `ang-
 
 ```csharp
 app.UseCrosscuttingApi(settings => { ... });
-// Serilog request logging, exception handler, optional rate limiter / health checks,
-// and the security middleware: X-Frame-Options, nosniff, XSS protection, Referrer-Policy,
-// no-store Cache-Control, CSP (report-only) and removal of Server / X-Powered-By headers
+// Correlation ID middleware, Serilog request logging, exception handler,
+// optional rate limiter / health checks, and security headers:
+// X-Frame-Options, nosniff, XSS protection, Referrer-Policy, no-store Cache-Control,
+// CSP (report-only) and removal of Server / X-Powered-By headers
 
 app.MapEndpoints();   // maps every registered IEndpoint (optionally into a RouteGroupBuilder)
 ```
+
+`UseCrosscuttingApi` accepts or generates an HTTP correlation ID:
+
+- Reads `X-Correlation-Id` (configurable through `CorrelationIdOptions.HeaderName`).
+- Rejects missing, duplicate, oversized or unsafe header values and generates a 32-character GUID string.
+- Echoes the final ID in the response header.
+- Exposes it through `HttpContext.Items`, `CorrelationContext.Current`, the Serilog `CorrelationId` property and `ProblemDetails` as `correlationId`.
+- Reuses the active OpenTelemetry trace ID when no valid HTTP header is supplied.
+
+`AddCrosscuttingApi(configuration, settings)` binds `CorrelationIdOptions` from the `CorrelationIdOptions` configuration section and validates it on startup.
+
+The application logging behavior defaults to metadata-only logging. Payload logging remains opt-in:
+
+```csharp
+services.AddApplicationCrosscutting(
+    typeof(SomeCommand).Assembly,
+    logging =>
+    {
+        logging.LogPayloads = true;
+        logging.MaxPayloadLength = 2048;
+    });
+```
+
+When payload logging is enabled, serialized request/response bodies are truncated and must not contain sensitive values; keep it disabled or add redaction for production payloads.
 
 ## Solution layout
 

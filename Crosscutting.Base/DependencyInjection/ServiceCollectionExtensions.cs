@@ -12,6 +12,21 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationCrosscutting(this IServiceCollection services, Assembly configurationAssembly)
     {
+        return services.AddApplicationCrosscutting(configurationAssembly, configureLogging: null);
+    }
+
+    public static IServiceCollection AddApplicationCrosscutting(
+        this IServiceCollection services,
+        Assembly configurationAssembly,
+        Action<RequestResponseLoggingOptions>? configureLogging)
+    {
+        services.AddOptions<RequestResponseLoggingOptions>();
+
+        if (configureLogging is not null)
+        {
+            services.Configure(configureLogging);
+        }
+
         services.AddMediatR(configuration =>
         {
             configuration.RegisterServicesFromAssembly(configurationAssembly);

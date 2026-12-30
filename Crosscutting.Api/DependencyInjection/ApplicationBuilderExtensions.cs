@@ -36,6 +36,7 @@ public static class ApplicationBuilderExtensions
 
     public static IApplicationBuilder UseCrosscuttingApi(this IApplicationBuilder app, GlobalSettings settings)
     {
+        app.UseCorrelationId();
         app.UseSerilogRequestLogging();
         app.UseExceptionHandler();
 

@@ -60,8 +60,14 @@ public static class ServiceCollectionExtensions
             .Bind(configuration.GetSection(nameof(SecurityHeadersOptions)))
             .ValidateOnStart();
 
+        services
+            .AddOptions<CorrelationIdOptions>()
+            .Bind(configuration.GetSection(nameof(CorrelationIdOptions)))
+            .ValidateOnStart();
+
         services.AddSingleton<IValidateOptions<CorsOptions>, CorsOptionsValidator>();
         services.AddSingleton<IValidateOptions<SecurityHeadersOptions>, SecurityHeadersOptionsValidator>();
+        services.AddSingleton<IValidateOptions<CorrelationIdOptions>, CorrelationIdOptionsValidator>();
         services.AddSingleton<IConfigureOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>, CorsPolicyConfigureOptions>();
 
         services.AddAntiforgery(options => { options.SuppressXFrameOptionsHeader = true; })
@@ -77,6 +83,12 @@ public static class ServiceCollectionExtensions
 
                         Activity? activity = context.HttpContext.Features.Get<IHttpActivityFeature>()?.Activity;
                         context.ProblemDetails.Extensions.TryAdd("traceId", activity?.Id);
+
+                        var correlationId = CorrelationIdMiddleware.GetCorrelationId(context.HttpContext);
+                        if (!string.IsNullOrWhiteSpace(correlationId))
+                        {
+                            context.ProblemDetails.Extensions.TryAdd("correlationId", correlationId);
+                        }
 
                     };
                 })

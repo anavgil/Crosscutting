@@ -227,10 +227,10 @@ app.MapEndpoints();   // maps every registered IEndpoint (optionally into a Rout
 ## Building and testing
 
 ```bash
-dotnet restore Crosscutting.sln
-dotnet test Crosscutting.sln -c Release --no-restore
-dotnet build Crosscutting.sln              # gate: 0 errors, 0 warnings (NU1902/NU1903 count as regressions)
-dotnet build Crosscutting.sln -c Release   # required before publishing
+dotnet restore Crosscutting.slnx
+dotnet test Crosscutting.slnx -c Release --no-restore
+dotnet build Crosscutting.slnx              # gate: 0 errors, 0 warnings (NU1902/NU1903 count as regressions)
+dotnet build Crosscutting.slnx -c Release   # required before publishing
 ```
 
 The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.

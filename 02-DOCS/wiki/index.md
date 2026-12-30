@@ -10,6 +10,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Build and Packaging Hardening](ftd/build-packaging-hardening.md) | Centralizes shared build/package properties, aligns assembly version with release tag, enables NuGet package validation. | 2026-12-30 | — |
 | [Central Package Management](ftd/central-package-management.md) | Moves NuGet package versions into root `Directory.Packages.props` (Central Package Management). | 2026-12-30 | — |
 | [End-to-End Correlation ID](ftd/correlation-id.md) | Propagates a validated correlation identifier across HTTP, Serilog, application logging and ProblemDetails. | 2026-12-30 | — |
+| [Rich Exception Mapping and ProblemDetails](ftd/rich-exception-mapping.md) | Adds domain-neutral HTTP exceptions and a shared mapper for consistent API ProblemDetails. | 2026-12-30 | — |
 | [CI Validation on Pull Requests and Coverage](ftd/ci-pr-validation.md) | Adds read-only PR validation with tests, coverage floor, vulnerability audit and package validation. | 2026-12-30 | — |
 | [Documentation, Metadata and Cleanup](ftd/docs-metadata-cleanup.md) | Adds changelog/security/contributing docs, enriches NuGet metadata, removes empty notification placeholders. | 2026-12-30 | — |
 | [Domain Package](ftd/domain-package.md) | Publishes `ang-Crosscutting.Domain` as a pure domain package and moves `ConfigurationEntityBase<T>` to Persistence. | 2026-12-30 | — |

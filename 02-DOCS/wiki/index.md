@@ -19,6 +19,14 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Documentation Index and Log](ftd/wiki-index.md) | Adds `wiki/index.md` and `wiki/log.md` to catalog the existing documentation. | 2026-12-30 | — |
 | [Wiki Scaffolding](ftd/wiki-scaffolding.md) | Completes the `02-DOCS/` structure expected by rsc: inbox, raw, audits, attachments, reports and wiki metadata. | 2026-12-30 | — |
 
+## plans
+
+Feature roadmap and phased delivery plans.
+
+| Article | Summary | Updated | Score |
+|---------|---------|---------|-------|
+| [Crosscutting Feature Roadmap](plans/roadmap-funcionalidades.md) | Prioritised roadmap after v2.1.0 covering domain, API, persistence, application, cache and outbox initiatives. | 2026-12-30 | — |
+
 ## harness
 
 Control-plane profile, accepted harness plan and recorded decisions for this workspace.

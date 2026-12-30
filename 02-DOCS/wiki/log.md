@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Feature roadmap plan
+- Created: `wiki/plans/roadmap-funcionalidades.md` with 12 prioritised initiatives across four release phases.
+- Updated: `wiki/index.md` with the new plans section.
+
 ## [2026-12-30] maintenance | Release v2.1.0.0 published
 - Published: NuGet `2.1.0` for all seven packages including `ang-Crosscutting.Domain`.
 - Updated: `PackageValidationBaselineVersion` to `2.1.0` and re-enabled package validation for Domain.

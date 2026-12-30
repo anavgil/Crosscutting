@@ -2,8 +2,11 @@
 type: ftd
 title: Documentation Index and Log
 description: Adds the wiki index and operation log so the existing documentation is cataloged for rsc and agents.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: chore/wiki-scaffolding
+merged: 2026-12-30
 ---
 
 # Documentation Index and Log
@@ -40,5 +43,4 @@ Provide the machine-readable catalog (`index.md`) and operation log (`log.md`) t
 - Historical FTD/SDD/harness articles were not modified.
 
 ## Next step
-
-Merge PR from `chore/wiki-index`.
+Fusionado en main el 2026-12-30 (cb73e08).

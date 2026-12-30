@@ -2,8 +2,11 @@
 type: ftd
 title: Central Package Management
 description: Migrates package versions to Directory.Packages.props without changing runtime behavior.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/mstest-editorconfig
+merged: 2026-12-29
 ---
 
 # Central Package Management
@@ -50,5 +53,4 @@ Move NuGet package versions into one root `Directory.Packages.props` file so pro
 - `dotnet format --verify-no-changes` reports existing repository-wide charset/whitespace/import violations; no automatic formatting sweep was performed and no format gate was enabled yet.
 
 ## Next step
-
-Implement and verify in `feat/central-package-management`.
+Fusionado en main el 2026-12-29 (691e8c5).

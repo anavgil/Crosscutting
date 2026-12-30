@@ -5,8 +5,6 @@
     <Title>Crosscutting.Domain</Title>
     <Description>Base domain primitives such as identity-based entities</Description>
     <PackageTags>crosscutting;domain;entities</PackageTags>
-    <!-- No NuGet baseline exists before the first publish; re-enable after publishing. -->
-    <EnablePackageValidation>false</EnablePackageValidation>
   </PropertyGroup>
 
 </Project>

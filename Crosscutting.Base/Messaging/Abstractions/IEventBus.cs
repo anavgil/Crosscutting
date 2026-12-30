@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Messaging;
+namespace Crosscutting.Application.Messaging.Abstractions;
 
 /// <summary>
 /// Publishes application events to their handlers.

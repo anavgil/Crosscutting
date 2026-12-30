@@ -21,7 +21,7 @@
 
 - Shared project/package properties live in root `Directory.Build.props`; `LICENSE`/`README.md` pack items for packable projects live in `Directory.Build.targets`. Do not duplicate `TargetFramework`/`Nullable`/`ImplicitUsings`/repository metadata in `.csproj`.
 - `TreatWarningsAsErrors=true` is global; keep the solution at 0 warnings and 0 errors.
-- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=2.0.1`. Bump the baseline after publishing a new release once that version exists on NuGet.
+- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=2.0.2`. Bump the baseline after publishing a new release once that version exists on NuGet.
 - Release workflows compute `Version` before build and pass the same `-p:Version=...` to both build and pack (`--no-build`), so the assembly version inside the `.nupkg` matches the package version. Do not override only `PackageVersion` at pack time.
 - `Crosscutting.Tests` and `Crosscutting.Domain` must stay `IsPackable=false`.
 

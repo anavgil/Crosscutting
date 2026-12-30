@@ -2,8 +2,12 @@
 type: ftd
 title: Aggregate Root and Domain Events
 description: Adds pure domain aggregate and domain-event primitives to ang-Crosscutting.Domain.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/aggregate-root-domain-events
+merged: 2026-12-30
+merged_by: Alberto Navarro Gil
 ---
 
 # Aggregate Root and Domain Events
@@ -45,5 +49,4 @@ Provide a reusable aggregate-root base that inherits identity-based equality fro
 - Wiki index: 36 links for 36 articles; no broken, missing or extra links.
 
 ## Next step
-
-Merge PR from `feat/aggregate-root-domain-events`.
+Fusionado en main el 2026-12-30 (e924803).

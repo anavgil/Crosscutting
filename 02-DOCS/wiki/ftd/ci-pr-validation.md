@@ -2,8 +2,11 @@
 type: ftd
 title: CI Validation on Pull Requests and Coverage
 description: Adds a read-only pull-request validation workflow with tests, coverage, vulnerability audit, and package validation.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/ci-pr-validation
+merged: 2026-12-30
 ---
 
 # CI Validation on Pull Requests and Coverage
@@ -49,5 +52,4 @@ Validate every pull request before merge without granting publication permission
 - Coverage artifact uploaded with `actions/upload-artifact@v7`.
 
 ## Next step
-
-Next FTD: `.gitattributes` and formatting baseline cleanup.
+Fusionado en main el 2026-12-30 (eed700f).

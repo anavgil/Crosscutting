@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Messaging.Abstractions;
+namespace Crosscutting.Application.Messaging;
 
 /// <summary>
 /// Dispatches read-only application queries to their handlers.

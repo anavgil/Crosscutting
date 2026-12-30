@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Crosscutting.Application.Enums;
+namespace Crosscutting.Base.Enums;
 
 public abstract class Enumeration : IComparable
 {

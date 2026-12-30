@@ -1,6 +1,6 @@
 using System.Reflection;
-using Crosscutting.Application.DependencyInjection;
-using Crosscutting.Application.Messaging.Abstractions;
+using Crosscutting.Application.Messaging;
+using Crosscutting.Base.DependencyInjection;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

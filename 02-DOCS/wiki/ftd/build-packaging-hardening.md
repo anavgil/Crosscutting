@@ -2,8 +2,11 @@
 type: ftd
 title: Build and Packaging Hardening
 description: Centralizes shared build properties, aligns assembly version with the release tag, and enables package validation.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/build-packaging-hardening
+merged: 2026-12-30
 ---
 
 # Build and Packaging Hardening
@@ -51,5 +54,4 @@ Make published packages reproducible and verifiable: share common MSBuild proper
 - Non-published projects (`Crosscutting.Tests`, `Crosscutting.Domain`, `Crosscutting.Notifications`, `Crosscutting.Notifications.Abstractions`) are `IsPackable=false`.
 
 ## Next step
-
-Next FTD: CI validation on pull requests and test coverage.
+Fusionado en main el 2026-12-30 (a3c71a0).

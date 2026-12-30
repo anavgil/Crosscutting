@@ -19,13 +19,19 @@ public abstract class StronglyTypedId<TValue>
     public bool Equals(StronglyTypedId<TValue>? other)
     {
         if (other is null)
+        {
             return false;
+        }
 
         if (ReferenceEquals(this, other))
+        {
             return true;
+        }
 
         if (GetType() != other.GetType())
+        {
             return false;
+        }
 
         return EqualityComparer<TValue>.Default.Equals(Value, other.Value);
     }
@@ -39,12 +45,16 @@ public abstract class StronglyTypedId<TValue>
     public int CompareTo(StronglyTypedId<TValue>? other)
     {
         if (other is null)
+        {
             return 1;
+        }
 
         if (GetType() != other.GetType())
+        {
             throw new ArgumentException(
                 $"Cannot compare {GetType().Name} with {other.GetType().Name}.",
                 nameof(other));
+        }
 
         return Comparer<TValue>.Default.Compare(Value, other.Value);
     }
@@ -52,10 +62,14 @@ public abstract class StronglyTypedId<TValue>
     public int CompareTo(object? obj)
     {
         if (obj is null)
+        {
             return 1;
+        }
 
         if (obj is not StronglyTypedId<TValue> other)
+        {
             throw new ArgumentException($"Object must be of type {GetType().Name}.", nameof(obj));
+        }
 
         return CompareTo(other);
     }
@@ -89,13 +103,19 @@ public abstract class StronglyTypedId<TValue>
     private static int Compare(StronglyTypedId<TValue>? left, StronglyTypedId<TValue>? right)
     {
         if (ReferenceEquals(left, right))
+        {
             return 0;
+        }
 
         if (left is null)
+        {
             return -1;
+        }
 
         if (right is null)
+        {
             return 1;
+        }
 
         return left.CompareTo(right);
     }

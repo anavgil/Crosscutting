@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Enums;
+namespace Crosscutting.Base.Enums;
 
 internal class TestEnum(int id, string name) : Enumeration(id, name)
 {

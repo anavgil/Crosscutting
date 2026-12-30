@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Messaging.Abstractions;
+namespace Crosscutting.Application.Messaging;
 
 /// <summary>
 /// Dispatches application commands to their handlers.

@@ -1,4 +1,3 @@
-using Crosscutting.Application.Messaging.Abstractions;
 using MediatR;
 
 namespace Crosscutting.Application.Messaging.MediatR;

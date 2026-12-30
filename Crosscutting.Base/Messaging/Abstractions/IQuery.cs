@@ -1,4 +1,4 @@
-namespace Crosscutting.Application.Messaging.Abstractions;
+namespace Crosscutting.Application.Messaging;
 
 /// <summary>
 /// Identifies a read-only query that, when dispatched, produces a result of type <typeparamref name="TResult"/>.

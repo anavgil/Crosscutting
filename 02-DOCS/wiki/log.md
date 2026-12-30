@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Rich exception mapping and ProblemDetails
+- Created: `wiki/ftd/rich-exception-mapping.md` and indexed it.
+- Updated: README exception behavior and CHANGELOG.
+
 ## [2026-12-30] maintenance | End-to-end correlation ID
 - Created: `wiki/ftd/correlation-id.md` and indexed it.
 - Updated: README usage, CHANGELOG and API/application correlation documentation.

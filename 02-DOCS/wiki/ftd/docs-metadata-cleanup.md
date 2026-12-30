@@ -2,8 +2,11 @@
 type: ftd
 title: Documentation, Metadata and Cleanup
 description: Adds changelog/security/contributing docs, enriches NuGet metadata, and removes empty notification placeholders.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/docs-metadata-cleanup
+merged: 2026-12-30
 ---
 
 # Documentation, Metadata and Cleanup
@@ -49,5 +52,4 @@ Provide contributor and consumer documentation, improve NuGet package metadata, 
 - Inspected `ang-Crosscutting.Api.1.0.0.nupkg` nuspec: `authors=anavgil`, `projectUrl`, `releaseNotes` pointing to CHANGELOG, and `tags` are populated.
 
 ## Next step
-
-Verify and open PR from `feat/docs-metadata-cleanup`.
+Fusionado en main el 2026-12-30 (04cbd0a).

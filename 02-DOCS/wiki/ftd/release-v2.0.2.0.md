@@ -2,8 +2,11 @@
 type: ftd
 title: Release v2.0.2.0
 description: Prepares and publishes patch release v2.0.2.0 (NuGet 2.0.2) for the six ang-Crosscutting packages.
-status: in-progress
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: release/v2.0.2.0
+merged: 2026-12-30
 ---
 
 # Release v2.0.2.0
@@ -47,5 +50,4 @@ Publish a patch release of the six `ang-Crosscutting.*` packages with the build,
 - Remaining: merge release PR, push tag `v2.0.2.0`, verify workflows and NuGet, bump validation baseline.
 
 ## Next step
-
-Verify locally, push `release/v2.0.2.0`, and open the release PR.
+Fusionado en main el 2026-12-30 (26ef7a0).

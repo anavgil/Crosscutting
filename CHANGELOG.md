@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-30
+
 ### Added
 
 - Published `ang-Crosscutting.Domain` as a standalone package for identity-based domain entities and future pure domain primitives.
@@ -56,7 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated the solution to .NET 10 and reorganized the codebase into modular NuGet packages published as `ang-Crosscutting.*`.
 - Decoupled application dispatch behind `ICommandBus`, `IQueryBus`, and `IEventBus` with MediatR as the internal engine.
 
-[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v2.0.2.0...HEAD
+[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v2.1.0.0...HEAD
+[2.1.0]: https://github.com/anavgil/Crosscutting/compare/v2.0.2.0...v2.1.0.0
 [2.0.2]: https://github.com/anavgil/Crosscutting/compare/v2.0.1.0...v2.0.2.0
 [2.0.1]: https://github.com/anavgil/Crosscutting/compare/v2.0.0.0...v2.0.1.0
 [2.0.0]: https://github.com/anavgil/Crosscutting/releases/tag/v2.0.0.0

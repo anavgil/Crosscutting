@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Release v2.1.0.0
+- Created: `wiki/ftd/release-v2.1.0.0.md` and indexed it.
+- Updated: `CHANGELOG.md` prepared for `2.1.0`.
+
 ## [2026-12-30] maintenance | Domain package
 - Created: `wiki/ftd/domain-package.md` and indexed it.
 - Updated: published package catalog from six to seven packages.

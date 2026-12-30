@@ -3,8 +3,8 @@
   <PropertyGroup>
     <PackageId>ang-$(AssemblyName)</PackageId>
     <Title>Crosscutting.Domain</Title>
-    <Description>Base domain primitives such as identity-based entities</Description>
-    <PackageTags>crosscutting;domain;entities</PackageTags>
+    <Description>Base domain primitives such as identity-based entities, aggregates and domain events</Description>
+    <PackageTags>crosscutting;domain;entities;aggregate;domain-events</PackageTags>
   </PropertyGroup>
 
 </Project>

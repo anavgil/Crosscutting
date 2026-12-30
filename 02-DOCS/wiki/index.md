@@ -10,6 +10,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Central Package Management](ftd/central-package-management.md) | Moves NuGet package versions into root `Directory.Packages.props` (Central Package Management). | 2026-12-30 | — |
 | [CI Validation on Pull Requests and Coverage](ftd/ci-pr-validation.md) | Adds read-only PR validation with tests, coverage floor, vulnerability audit and package validation. | 2026-12-30 | — |
 | [Documentation, Metadata and Cleanup](ftd/docs-metadata-cleanup.md) | Adds changelog/security/contributing docs, enriches NuGet metadata, removes empty notification placeholders. | 2026-12-30 | — |
+| [Domain Package](ftd/domain-package.md) | Publishes `ang-Crosscutting.Domain` as a pure domain package and moves `ConfigurationEntityBase<T>` to Persistence. | 2026-12-30 | — |
 | [Formatting Baseline and Git Attributes](ftd/formatting-baseline.md) | Cleans the `dotnet format` baseline, gates format verification in CI and adds `.gitattributes`. | 2026-12-30 | — |
 | [Ignore Obsidian local configuration](ftd/ignore-obsidian.md) | Ignores local Obsidian vault configuration under `02-DOCS/.obsidian/`. | 2026-12-30 | — |
 | [Release v2.0.2.0](ftd/release-v2.0.2.0.md) | Prepares and publishes patch release v2.0.2.0 (NuGet 2.0.2) for the six `ang-Crosscutting.*` packages. | 2026-12-30 | — |

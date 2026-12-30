@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Published `ang-Crosscutting.Domain` as a standalone package for identity-based domain entities and future pure domain primitives.
+- Added the `Crosscutting-Domain` release workflow.
+
+### Changed
+
+- Moved `ConfigurationEntityBase<T>` from `Crosscutting.Domain` to `Crosscutting.Persistence` (`Crosscutting.Persistence.Configurations`) so the Domain package has no EF Core dependency.
+
 ## [2.0.2] - 2026-12-30
 
 ### Added

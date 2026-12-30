@@ -4,6 +4,7 @@
     <Title>Crosscutting.Cache</Title>
     <PackageId>ang-$(AssemblyName)</PackageId>
     <Description>Hybrid cache crosscutting concern</Description>
+    <PackageTags>crosscutting;cache;hybrid;redis</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

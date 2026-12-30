@@ -4,6 +4,7 @@
     <PackageId>ang-$(AssemblyName)</PackageId>
     <Title>Crosscutting.Persistence</Title>
     <Description>EF Core repository, unit of work and specification implementation</Description>
+    <PackageTags>crosscutting;efcore;repository;unit-of-work;specification</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

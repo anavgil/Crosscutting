@@ -4,6 +4,7 @@
     <PackageId>ang-$(AssemblyName)</PackageId>
     <Title>Crosscutting.Application</Title>
     <Description>MediatR, FluentValidation and Mapster application crosscutting</Description>
+    <PackageTags>crosscutting;mediatr;fluentvalidation;mapster</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

@@ -6,7 +6,7 @@
 
 - Tests: `dotnet test Crosscutting.sln -c Release --no-restore` (MSTest; Redis Testcontainers require Docker and are inconclusive locally when unavailable).
 - Only check available: `dotnet build Crosscutting.sln` → expected **0 errors, 0 warnings** (any `NU1902`/`NU1903` means a package pin regressed). Release gate before publishing: `dotnet build Crosscutting.sln -c Release`.
-- No tests, no lint, no formatter, no typecheck, no codegen.
+- Format gate: `dotnet format Crosscutting.sln --verify-no-changes --no-restore` must exit 0; CI runs it in `ci.yml`.
 - SDK installed is .NET 10 (`net10.0` targeting packs local). No `global.json` — do not change `TargetFramework` to match a future SDK.
 - Pack smoke test: `dotnet pack Croscutting.Common/Crosscutting.Common.csproj -c Release` → must produce `ang-*.nupkg` with `lib/net10.0/` + embedded `LICENSE`/`README.md`.
 
@@ -15,7 +15,6 @@
 - 6 workflows (Common, Application/Base, Api, Cache, Persistence, Persistence.Abstractions): `dotnet-version: 10.0.x` (keep in sync with the TFM), `restore → build` on every push to `main` touching their `paths:` (project dir + direct dependencies, e.g. Api also rebuilds when Common changes). `Get Version → pack → nuget push` are gated with `if: startsWith(github.ref, 'refs/tags/')` — **NuGet only receives packages from tags `v*`** (version extracted from `GITHUB_REF_NAME`).
 - Publishing uses **NuGet Trusted Publishing (OIDC)**, not API keys: each job declares `permissions: {contents: read, id-token: write}` and runs `NuGet/login@v1` (input `secrets.NUGET_USER` = nuget.org profile name) right before `dotnet nuget push`, which then uses `${{ steps.login.outputs.NUGET_API_KEY }}` (short-lived, 1 h, single use). nuget.org needs one Trusted Publishing policy per workflow **file name** (`common.yml`, …) for repo `anavgil/Crosscutting`; if `NUGET_USER` or a policy is missing, the push step fails with 401/403. The old `NUGET_APIKEY` secret is obsolete.
 - Keep `paths:` in sync with real directories (note `Croscutting.Common` misspelling) — a wrong pattern silently disables push validation (the old `Crosscutting.Common` pattern never matched and no push ever built).
-- Root `GitAction-pipeline.yml` is a 0-byte leftover, not a workflow — ignore it.
 - `.github/workflows/ci.yml` runs on `pull_request` to `main` (and manual dispatch) with `contents: read` only (no `id-token: write`, no publishing): restore, Release build, format verification, tests with `coverlet.collector` coverage (20% line-coverage floor), `dotnet list package --vulnerable --include-transitive`, and package validation via `dotnet pack`. Keep NuGet publication exclusively in the six release workflows.
 
 ## Build and packaging
@@ -24,13 +23,17 @@
 - `TreatWarningsAsErrors=true` is global; keep the solution at 0 warnings and 0 errors.
 - `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=2.0.1`. Bump the baseline after publishing a new release once that version exists on NuGet.
 - Release workflows compute `Version` before build and pass the same `-p:Version=...` to both build and pack (`--no-build`), so the assembly version inside the `.nupkg` matches the package version. Do not override only `PackageVersion` at pack time.
-- `Crosscutting.Tests`, `Crosscutting.Domain`, `Crosscutting.Notifications` and `Crosscutting.Notifications.Abstractions` must stay `IsPackable=false`.
+- `Crosscutting.Tests` and `Crosscutting.Domain` must stay `IsPackable=false`.
 
 ## Editor configuration
 
 - `.editorconfig` is the shared C#/project formatting source of truth; `.gitattributes` enforces LF and text handling.
 - The formatting baseline is clean: `dotnet format Crosscutting.sln --verify-no-changes --no-restore` must pass and runs in `ci.yml`.
 - Fix formatting with `dotnet format Crosscutting.sln` before pushing; do not reintroduce UTF-8 BOMs.
+
+## Documentation
+
+- `README.md` is consumer documentation; `CHANGELOG.md` tracks user-visible changes under `[Unreleased]`; `CONTRIBUTING.md` describes the contributor workflow; `SECURITY.md` documents private vulnerability reporting.
 
 ## Central Package Management
 
@@ -64,7 +67,7 @@ Directory name, `.csproj` name, assembly name, and namespaces disagree in two pl
 
 ## Solution membership
 
-All 9 `.csproj` files are in `Crosscutting.sln`. `Crosscutting.Notification` (singular, empty duplicate) was deleted during the net10 migration; `Crosscutting.Notifications` and `Crosscutting.Notifications.Abstractions` remain empty placeholders (no `.cs` files, and `Notifications` does not reference its `.Abstractions`).
+All 8 `.csproj` files are in `Crosscutting.sln`: the 6 published packages plus `Crosscutting.Domain` and `Crosscutting.Tests`. The old empty `Crosscutting.Notification`, `Crosscutting.Notifications`, and `Crosscutting.Notifications.Abstractions` placeholders were removed; do not reintroduce empty projects.
 
 ## Dependency graph
 
@@ -72,13 +75,13 @@ All 9 `.csproj` files are in `Crosscutting.sln`. `Crosscutting.Notification` (si
 - `Crosscutting.Application` (in `Crosscutting.Base/`) → Common
 - `Crosscutting.Cache` → Common
 - `Crosscutting.Persistence` → `Crosscutting.Persistence.Abstractions`
-- `Crosscutting.Domain` → EF Core (package only); Common, Persistence.Abstractions, Notifications, Notifications.Abstractions → no project references
+- `Crosscutting.Domain` → EF Core (package only); Common, Persistence.Abstractions → no project references
 
 Common is the root of everything that has references — keep it dependency-light. TFM changes must respect this graph: a `net8.0` project cannot reference a `net10.0` one, so bump dependents together with their dependencies.
 
 ## Quirks
 
-- Public packages (`Crosscutting.Common`, `Crosscutting.Application`, `Crosscutting.Api`, `Crosscutting.Cache`, `Crosscutting.Persistence`, `Crosscutting.Persistence.Abstractions`) align on Nullable enable. Domain/Notifications remain separate until a later scope decision. Match the project you are editing; do not normalize repo-wide.
+- All projects use Nullable enable, inherited from root `Directory.Build.props`; do not disable it per project.
 - `Crosscutting.Application.csproj` excludes `Extensions\**` from compilation — files placed in `Crosscutting.Base/Extensions/` are silently never built.
 - Application code must dispatch through `ICommandBus`, `IQueryBus`, and `IEventBus` from `Crosscutting.Application.Messaging`. Direct dispatch via `IMediator` or `IPublisher` belongs only in `Crosscutting.Base/Messaging/MediatR/`. While MediatR remains the internal engine, concrete commands and queries must also implement `IRequest<TResult>`, and events must also implement `INotification`, as shown in the README.
 - `AddApplicationCrosscutting(...)` validates the configured assembly at hosted-service startup: commands/queries need `IRequest<TResult>` plus exactly one handler; events need `INotification` plus at least one notification handler.

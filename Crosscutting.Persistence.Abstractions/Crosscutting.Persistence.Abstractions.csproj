@@ -4,6 +4,7 @@
     <PackageId>ang-$(AssemblyName)</PackageId>
     <Title>Crosscutting.Persistence.Abstractions</Title>
     <Description>Repository, unit of work and specification contracts</Description>
+    <PackageTags>crosscutting;persistence;repository;unit-of-work;specification</PackageTags>
   </PropertyGroup>
 
 </Project>

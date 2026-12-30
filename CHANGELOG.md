@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Central Package Management via root `Directory.Packages.props`; package versions are declared only there.
+- Shared build and packaging settings in `Directory.Build.props` and `Directory.Build.targets`, including `TreatWarningsAsErrors`, SourceLink metadata, and NuGet package validation against baseline `2.0.1`.
+- Pull-request validation workflow `.github/workflows/ci.yml` with format check, tests, coverage collection (20% line floor), vulnerable-package audit, and package validation.
+- `CHANGELOG.md`, `SECURITY.md`, and `CONTRIBUTING.md`.
+
+### Changed
+
+- Updated MSTest from `4.0.1` to `4.5.3`.
+- Release workflows now pass the tag-derived `Version` to both build and pack so the assembly version inside each package matches the package version.
+- Added `.editorconfig` and `.gitattributes`; cleaned the formatting baseline and removed UTF-8 BOMs from tracked source, project, and solution files.
+- Removed the empty `Crosscutting.Notifications` and `Crosscutting.Notifications.Abstractions` placeholder projects and the unused `GitAction-pipeline.yml` file.
+
+## [2.0.1] - 2026-12-29
+
+### Added
+
+- Integrated MSTest test project covering API configuration, cache, persistence, messaging, and domain identity; CI runs tests before packaging.
+- `EntityBase<TKey>` for identity-based domain entity equality.
+
+### Changed
+
+- Hardened API registration: configurable CORS allowlist and security headers, fail-fast OpenTelemetry validation, and removal of EF8/HealthChecks UI storage while preserving `/health`.
+- Hardened persistence: rollback reloads tracked modified/deleted entities and detaches added entities; DI owns `DbContext` lifetime; raw SQL is restricted to `FormattableString`.
+- Added startup validation for MediatR message/handler contracts while keeping `ICommandBus`, `IQueryBus`, and `IEventBus` as the application-facing API.
+- Cache registration validates Redis settings and supports `IConfiguration` and `Action<RedisSettingsBinder>` overloads with memory fallback.
+- Aligned nullable reference types across published packages.
+
+## [2.0.0] - 2026-12-27
+
+### Changed
+
+- Migrated the solution to .NET 10 and reorganized the codebase into modular NuGet packages published as `ang-Crosscutting.*`.
+- Decoupled application dispatch behind `ICommandBus`, `IQueryBus`, and `IEventBus` with MediatR as the internal engine.
+
+[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v2.0.1.0...HEAD
+[2.0.1]: https://github.com/anavgil/Crosscutting/compare/v2.0.0.0...v2.0.1.0
+[2.0.0]: https://github.com/anavgil/Crosscutting/releases/tag/v2.0.0.0

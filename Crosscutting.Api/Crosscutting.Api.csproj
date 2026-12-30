@@ -4,6 +4,7 @@
     <Title>Crosscutting.Api</Title>
     <PackageId>ang-$(AssemblyName)</PackageId>
     <Description>Api crosscutting concerns</Description>
+    <PackageTags>crosscutting;aspnetcore;api;opentelemetry;serilog</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

@@ -27,7 +27,7 @@ Published from this repository (package id = `ang-<assembly>`):
 | `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
 | `ang-Crosscutting.Cache` | `Crosscutting.Cache/` | Hybrid Cache (`GetOrCreateAsync`, Set/Get/Remove, Redis or in-memory L2) |
 
-`Crosscutting.Domain` and the (empty) `Crosscutting.Notifications*` projects are part of the solution but are **not** published to NuGet.
+`Crosscutting.Domain` is part of the solution but is **not** published to NuGet.
 
 ## Requirements
 
@@ -201,7 +201,7 @@ public sealed class Order : EntityBase<Guid>
 }
 ```
 
-EF configuration remains supported through `ConfigurationEntityBase<T>`. `Crosscutting.Notifications` and `Crosscutting.Notifications.Abstractions` remain placeholders and are not published.
+EF configuration remains supported through `ConfigurationEntityBase<T>`.
 
 ### 6. Middleware and endpoints
 
@@ -221,7 +221,8 @@ app.MapEndpoints();   // maps every registered IEndpoint (optionally into a Rout
 | `Croscutting.Common/` | `Crosscutting.Common` | Directory name is misspelled on purpose — renaming breaks CI `PROJECT_PATH` and `ProjectReference` paths |
 | `Crosscutting.Base/` | `Crosscutting.Application` | Directory and assembly names intentionally differ |
 | `Crosscutting.Api/` | `Crosscutting.Api` | `Microsoft.NET.Sdk` + explicit `FrameworkReference: Microsoft.AspNetCore.App` |
-| `Crosscutting.Cache/`, `Crosscutting.Domain/`, `Crosscutting.Persistence*/`, `Crosscutting.Notifications*/` | same as directory | `Notifications*` are empty placeholders |
+| `Crosscutting.Cache/`, `Crosscutting.Domain/`, `Crosscutting.Persistence*/` | same as directory | `Crosscutting.Domain` is not published to NuGet |
+| `Crosscutting.Tests/` | `Crosscutting.Tests` | MSTest test suite; not published |
 
 ## Building and testing
 
@@ -234,6 +235,7 @@ dotnet build Crosscutting.sln -c Release   # required before publishing
 
 The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.
 
+- `ci.yml` validates pull requests with Release build, `dotnet format --verify-no-changes`, tests plus coverage report, vulnerable-package audit, and package validation.
 - Six GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.
 
@@ -242,6 +244,10 @@ The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container t
 - Platform packages (`Microsoft.Extensions.*`, EF Core) stay on the **10.0.x** line — 11.x is the .NET 11 line, not a drop-in upgrade.
 - **MediatR is pinned to 12.5.0**: from 13.0.0 it moved to a commercial license (LuckyPennySoftware, license key required at runtime); 12.5.0 is Apache-2.0.
 - `KubernetesClient`, `YamlDotNet` and `System.Text.Json` are pinned in `Crosscutting.Api` to versions that fix known advisories (NU1902/NU1903) — do not "clean them up" without checking.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local gates and the pull-request workflow, [SECURITY.md](SECURITY.md) for private vulnerability reporting, and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## License
 

@@ -10,6 +10,8 @@
     <RepositoryUrl>https://github.com/anavgil/Crosscutting.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/anavgil/Crosscutting</PackageProjectUrl>
+    <Authors>anavgil</Authors>
+    <PackageReleaseNotes>https://github.com/anavgil/Crosscutting/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
 

@@ -2,8 +2,11 @@
 type: ftd
 title: Formatting Baseline and Git Attributes
 description: Cleans the existing formatting baseline and enables a dotnet format verification gate in CI.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/formatting-baseline
+merged: 2026-12-30
 ---
 
 # Formatting Baseline and Git Attributes
@@ -48,5 +51,4 @@ Bring the repository to a clean `dotnet format --verify-no-changes` baseline so 
 - `ci.yml` includes the format verification step and valid YAML.
 
 ## Next step
-
-Next FTD: documentation and metadata cleanup.
+Fusionado en main el 2026-12-30 (8a383ec).

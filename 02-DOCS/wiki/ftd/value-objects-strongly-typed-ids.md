@@ -2,8 +2,12 @@
 type: ftd
 title: Value Objects and Strongly Typed IDs
 description: Adds value-object and strongly typed identifier primitives to ang-Crosscutting.Domain.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/value-objects-strongly-typed-ids
+merged: 2026-12-30
+merged_by: Alberto Navarro Gil
 ---
 
 # Value Objects and Strongly Typed IDs
@@ -45,5 +49,4 @@ Provide pure domain primitives for component-based equality and strongly typed i
 - Wiki index: 37 links for 37 articles; no broken, missing or extra links.
 
 ## Next step
-
-Merge PR from `feat/value-objects-strongly-typed-ids`.
+Fusionado en main el 2026-12-30 (fe86e4d).

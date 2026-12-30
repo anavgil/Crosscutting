@@ -1,4 +1,4 @@
-﻿namespace Crosscutting.Application.Messages.Base;
+namespace Crosscutting.Application.Messages.Base;
 
 internal interface IApiResponsePaged
 {

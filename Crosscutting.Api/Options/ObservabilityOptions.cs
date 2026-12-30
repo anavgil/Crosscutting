@@ -1,4 +1,4 @@
-﻿namespace Crosscutting.Api.Options;
+namespace Crosscutting.Api.Options;
 
 public class ObservabilityOptions
 {

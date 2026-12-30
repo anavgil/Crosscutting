@@ -1,4 +1,4 @@
-﻿using Crosscutting.Common.Exceptions;
+using Crosscutting.Common.Exceptions;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;

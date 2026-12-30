@@ -78,17 +78,17 @@ public sealed class CacheTests
         await using (redis)
         {
             var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddCache(settings =>
-        {
-            settings.UseRedis = true;
-            settings.RedisConnectionString = redis.GetConnectionString();
-        });
-        await using var provider = services.BuildServiceProvider();
-        var cache = provider.GetRequiredService<ICacheService>();
+            services.AddLogging();
+            services.AddCache(settings =>
+            {
+                settings.UseRedis = true;
+                settings.RedisConnectionString = redis.GetConnectionString();
+            });
+            await using var provider = services.BuildServiceProvider();
+            var cache = provider.GetRequiredService<ICacheService>();
 
-        await cache.SetAsync("redis:test", 123);
-        var value = await cache.GetOrCreateAsync("redis:test", ct => ValueTask.FromResult(0));
+            await cache.SetAsync("redis:test", 123);
+            var value = await cache.GetOrCreateAsync("redis:test", ct => ValueTask.FromResult(0));
 
             Assert.AreEqual(123, value);
         }

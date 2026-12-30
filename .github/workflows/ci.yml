@@ -31,6 +31,8 @@ jobs:
       run: dotnet restore Crosscutting.sln
     - name: Build solution
       run: dotnet build Crosscutting.sln --configuration $BUILD_CONFIG --no-restore
+    - name: Verify formatting
+      run: dotnet format Crosscutting.sln --verify-no-changes --no-restore
     - name: Test solution with coverage
       run: dotnet test Crosscutting.sln --configuration $BUILD_CONFIG --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory coverage
     - name: Check coverage threshold

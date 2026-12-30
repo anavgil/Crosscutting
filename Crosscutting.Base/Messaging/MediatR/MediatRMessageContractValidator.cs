@@ -1,8 +1,8 @@
+using System.Reflection;
 using Crosscutting.Application.Messaging;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.Reflection;
 
 namespace Crosscutting.Application.Messaging.MediatR;
 
@@ -30,7 +30,7 @@ internal sealed class MediatRMessageContractValidator(
     {
         foreach (var applicationInterface in type.ImplementedInterfaces
                      .Where(i => i.IsGenericType &&
-                                 (i.GetGenericTypeDefinition() == typeof(ICommand<> ) ||
+                                 (i.GetGenericTypeDefinition() == typeof(ICommand<>) ||
                                   i.GetGenericTypeDefinition() == typeof(IQuery<>))))
         {
             var resultType = applicationInterface.GenericTypeArguments[0];

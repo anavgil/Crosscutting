@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 
 namespace Crosscutting.Persistence.Abstractions.Specifications;
 

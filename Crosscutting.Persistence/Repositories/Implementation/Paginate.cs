@@ -1,5 +1,5 @@
-﻿using Crosscutting.Persistence.Abstractions.Repositories;
 using System.Collections;
+using Crosscutting.Persistence.Abstractions.Repositories;
 
 namespace Crosscutting.Persistence.Repositories.Implementation;
 

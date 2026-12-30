@@ -47,5 +47,3 @@ dotnet_style_require_accessibility_modifiers = for_non_interface_members:suggest
 indent_style = space
 indent_size = 2
 
-[*.sln]
-end_of_line = crlf

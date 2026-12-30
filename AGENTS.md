@@ -16,7 +16,7 @@
 - Publishing uses **NuGet Trusted Publishing (OIDC)**, not API keys: each job declares `permissions: {contents: read, id-token: write}` and runs `NuGet/login@v1` (input `secrets.NUGET_USER` = nuget.org profile name) right before `dotnet nuget push`, which then uses `${{ steps.login.outputs.NUGET_API_KEY }}` (short-lived, 1 h, single use). nuget.org needs one Trusted Publishing policy per workflow **file name** (`common.yml`, …) for repo `anavgil/Crosscutting`; if `NUGET_USER` or a policy is missing, the push step fails with 401/403. The old `NUGET_APIKEY` secret is obsolete.
 - Keep `paths:` in sync with real directories (note `Croscutting.Common` misspelling) — a wrong pattern silently disables push validation (the old `Crosscutting.Common` pattern never matched and no push ever built).
 - Root `GitAction-pipeline.yml` is a 0-byte leftover, not a workflow — ignore it.
-- `.github/workflows/ci.yml` runs on `pull_request` to `main` (and manual dispatch) with `contents: read` only (no `id-token: write`, no publishing): restore, Release build, tests with `coverlet.collector` coverage (20% line-coverage floor), `dotnet list package --vulnerable --include-transitive`, and package validation via `dotnet pack`. Keep NuGet publication exclusively in the six release workflows.
+- `.github/workflows/ci.yml` runs on `pull_request` to `main` (and manual dispatch) with `contents: read` only (no `id-token: write`, no publishing): restore, Release build, format verification, tests with `coverlet.collector` coverage (20% line-coverage floor), `dotnet list package --vulnerable --include-transitive`, and package validation via `dotnet pack`. Keep NuGet publication exclusively in the six release workflows.
 
 ## Build and packaging
 
@@ -28,9 +28,9 @@
 
 ## Editor configuration
 
-- `.editorconfig` is the shared C#/project formatting source of truth.
-- Do not run automatic `dotnet format` repo-wide in this migration; existing encoding/whitespace violations are baseline debt.
-- Enable a format verification gate only after a separate cleanup PR brings `dotnet format --verify-no-changes` to a clean baseline.
+- `.editorconfig` is the shared C#/project formatting source of truth; `.gitattributes` enforces LF and text handling.
+- The formatting baseline is clean: `dotnet format Crosscutting.sln --verify-no-changes --no-restore` must pass and runs in `ci.yml`.
+- Fix formatting with `dotnet format Crosscutting.sln` before pushing; do not reintroduce UTF-8 BOMs.
 
 ## Central Package Management
 

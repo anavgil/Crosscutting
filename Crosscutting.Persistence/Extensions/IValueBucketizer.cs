@@ -1,4 +1,4 @@
-﻿namespace Crosscutting.Persistence.Extensions;
+namespace Crosscutting.Persistence.Extensions;
 
 public interface IValueBucketizer
 {

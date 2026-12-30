@@ -1,4 +1,4 @@
-﻿using Crosscutting.Persistence.Abstractions.Specifications;
+using Crosscutting.Persistence.Abstractions.Specifications;
 using Microsoft.EntityFrameworkCore;
 
 namespace Crosscutting.Persistence.Specifications;

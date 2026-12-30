@@ -1,4 +1,4 @@
-﻿namespace Crosscutting.Base.Enums
+namespace Crosscutting.Base.Enums
 {
     internal class TestEnum : Enumeration
     {

@@ -1,6 +1,7 @@
-﻿using Crosscutting.Persistence.Abstractions.Repositories;
+using Crosscutting.Persistence.Abstractions.Repositories;
 
 namespace Crosscutting.Persistence.Abstractions.UoW;
+
 public interface IUnitOfWork : IDisposable
 {
     Task CompleteAsync(CancellationToken cancellationToken = default);

@@ -1,4 +1,5 @@
-﻿namespace Croscutting.Common.Configurations.Redis;
+namespace Croscutting.Common.Configurations.Redis;
+
 public class RedisSettingsBinder
 {
     public bool UseRedis { get; set; }

@@ -206,6 +206,29 @@ public sealed class Order : EntityBase<Guid>
 }
 ```
 
+Aggregates can derive from `AggregateRoot<TKey>` and raise domain events; pending events are exposed read-only and can be dequeued or cleared when dispatched:
+
+```csharp
+using Crosscutting.Domain.Entities;
+using Crosscutting.Domain.Events;
+
+public sealed record OrderConfirmed(Guid OrderId) : IDomainEvent;
+
+public sealed class Order : AggregateRoot<Guid>
+{
+    private Order() { }
+
+    public Order(Guid id) : base(id) { }
+
+    public void Confirm()
+    {
+        AddDomainEvent(new OrderConfirmed(Id));
+    }
+}
+
+IReadOnlyList<IDomainEvent> events = order.DequeueDomainEvents();
+```
+
 EF configuration remains supported through `ConfigurationEntityBase<T>` in `ang-Crosscutting.Persistence`.
 
 ### 6. Middleware and endpoints

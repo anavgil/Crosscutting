@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-30] maintenance | Aggregate root and domain events
+- Created: `wiki/ftd/aggregate-root-domain-events.md` and indexed it.
+- Updated: `CHANGELOG.md` and README domain usage.
+
 ## [2026-12-30] maintenance | Feature roadmap plan
 - Created: `wiki/plans/roadmap-funcionalidades.md` with 12 prioritised initiatives across four release phases.
 - Updated: `wiki/index.md` with the new plans section.

@@ -324,6 +324,55 @@ var value = await cache.GetOrCreateAsync(
 await cache.RemoveByTagAsync("products");
 ```
 
+#### Cache key helpers
+
+`CacheKeys` and `CacheKeyBuilder` build deterministic keys with an explicit tenant scope. Segments are trimmed, must be non-empty and cannot contain `:`; a null tenant uses the `global` scope, while a whitespace tenant is rejected:
+
+```csharp
+using Crosscutting.Cache.Keys;
+
+var tenantKey = CacheKeys.Create("products", tenantId, "by-id", productId);
+// tenantId == "42" -> "products:tenant:42:by-id:123"
+// tenantId == null -> "products:global:by-id:123"
+
+var key = new CacheKeyBuilder("catalog")
+    .ForTenant(tenantId)
+    .Add("category")
+    .Add(categoryId)
+    .Build();
+
+var tag = CacheKeys.CreateTag("catalog", tenantId);
+await cache.RemoveByTagAsync(tag);
+```
+
+Tags remain the invalidation mechanism passed to `ICacheService`; `CreateTag` only applies the same tenant/global convention to tag names.
+
+#### Distributed lock
+
+`AddCache` registers `IDistributedLock`. With `UseRedis = true` it is backed by Redis (`lock:` key prefix); with `UseRedis = false` `IsEnabled` is false and acquisition throws `DistributedLockUnavailableException` instead of silently falling back to a non-distributed in-memory lock:
+
+```csharp
+using Crosscutting.Cache.Locking;
+
+string lockKey = CacheKeys.Create("jobs", tenantId, "run", jobId.ToString());
+
+await using var handle = await distributedLock.AcquireAsync(
+    lockKey,
+    leaseTime: TimeSpan.FromSeconds(30),
+    timeout: TimeSpan.FromSeconds(5),
+    ct);
+
+// Keep this critical section short; do not hold the lock during long I/O.
+```
+
+Semantics:
+
+- `leaseTime` must be greater than zero; Redis expires the lock automatically after the lease. There is no automatic renewal, so choose a lease longer than the critical section.
+- `timeout` is the maximum time to wait for a free lock; `TimeSpan.Zero` performs a single attempt. `TryAcquireAsync` returns `null` on contention/timeout; the `AcquireAsync` extension throws `TimeoutException`.
+- Acquisition is cancellation-aware before and during the wait.
+- Disposing the handle is idempotent and releases the lock only when the stored token still matches, so a stale handle cannot delete a lock re-acquired by another owner after lease expiry.
+- Lock acquisition/Redis calls are not held inside the handler's long-running I/O; use the lock to guard the minimal critical section.
+
 ### Domain identity
 
 Reusable domain entities can derive from `EntityBase<TKey>` from `ang-Crosscutting.Domain`:

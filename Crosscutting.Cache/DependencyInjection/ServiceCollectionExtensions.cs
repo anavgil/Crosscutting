@@ -1,4 +1,5 @@
 using Croscutting.Common.Configurations.Redis;
+using Crosscutting.Cache.Locking;
 using Crosscutting.Cache.Options;
 using Crosscutting.Cache.Services.Abstraction;
 using Crosscutting.Cache.Services.Implementation;
@@ -63,12 +64,20 @@ namespace Crosscutting.Cache.DependencyInjection
                 {
                     options.ConfigurationOptions = configurationOptions;
                 });
+
+                services.TryAddSingleton<IConnectionMultiplexer>(
+                    _ => ConnectionMultiplexer.Connect(configurationOptions));
+                services.TryAddSingleton<IDistributedLock>(serviceProvider => new RedisDistributedLock(
+                    serviceProvider.GetRequiredService<IConnectionMultiplexer>(),
+                    serviceProvider.GetService<TimeProvider>()));
             }
             else
             {
                 services.AddDistributedMemoryCache(option =>
                 {
                 });
+
+                services.TryAddSingleton<IDistributedLock>(_ => new UnavailableDistributedLock());
             }
 
 

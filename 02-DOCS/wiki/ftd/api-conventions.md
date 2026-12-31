@@ -2,8 +2,12 @@
 type: ftd
 title: API Conventions for Paging, Filtering and Responses
 description: Adds reusable paging validation, query parsing and response envelopes on existing Application types.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/api-conventions
+merged: 2026-12-31
+merged_by: Alberto Navarro Gil
 ---
 
 # API Conventions for Paging, Filtering and Responses
@@ -51,5 +55,4 @@ Provide consistent API conventions for page validation, page metadata, sorting/f
 - Pack of all 7 packages passed package validation against baseline `2.1.0`.
 
 ## Next step
-
-Commit and open PR from `feat/api-conventions`.
+Fusionado en main el 2026-12-31 (7d4105f).

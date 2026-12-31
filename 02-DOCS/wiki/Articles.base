@@ -4,7 +4,12 @@ filters:
 views:
   - type: table
     name: All Articles
-    order: [file.name, topic, status, score, timestamp]
+    order:
+      - file.name
+      - topic
+      - status
+      - score
+      - timestamp
     sort:
       - property: score
         direction: DESC

@@ -53,6 +53,7 @@
 - `Serilog.Enrichers.Span 3.1.0`, `FluentResults 4.0.0` are already the latest versions.
 - Cache registration accepts `IConfiguration` (section `redis`) or `Action<RedisSettingsBinder>`; the old `IOptions<RedisSettingsBinder>` overload is removed. Redis mode requires non-empty `RedisConnectionString` and fails during options/configuration validation; memory fallback needs no Redis connection string.
 - Hybrid Cache uses `Microsoft.Extensions.Caching.Hybrid 10.0.0` (the GA net10 package line); do not replace it with 10.0.16, which is not a package version in that package.
+- Cache key/lock conventions: key helpers live in `Crosscutting.Cache/Keys` (`CacheKeys`, `CacheKeyBuilder`); `IDistributedLock` is Redis-backed when `UseRedis=true` and otherwise throws `DistributedLockUnavailableException` (no in-memory lock fallback). Lock keys use the `lock:` Redis prefix and release is token-checked.
 
 ## Naming traps — do not "fix" or rename
 

@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | Cache key helpers and distributed lock
+- Created: `wiki/ftd/cache-keys-distributed-lock.md` and indexed it.
+- Updated: README cache usage, AGENTS and CHANGELOG.
+
 ## [2026-12-31] maintenance | API conventions for paging, filtering and responses
 - Created: `wiki/ftd/api-conventions.md` and indexed it.
 - Updated: README API conventions with endpoint example and CHANGELOG.

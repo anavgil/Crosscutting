@@ -2,8 +2,12 @@
 type: ftd
 title: Query Caching Pipeline Behavior
 description: Adds opt-in query caching and tag invalidation behaviors through an optional Application.Caching bridge package.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/query-caching
+merged: 2026-12-31
+merged_by: Alberto Navarro Gil
 ---
 
 # Query Caching Pipeline Behavior
@@ -57,5 +61,4 @@ Let queries opt into caching through `ICacheService` and let write commands inva
 - Wiki index has 45 links for 45 articles with no broken links.
 
 ## Next step
-
-Before the next tag release, add a NuGet Trusted Publishing policy for workflow file `application-caching.yml`; after the first NuGet publish, re-enable package validation for `Crosscutting.Application.Caching`. Commit and open PR from `feat/query-caching`.
+Fusionado en main el 2026-12-31 (0401710).

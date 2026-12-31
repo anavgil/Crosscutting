@@ -11,6 +11,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Auditing and Soft Delete with EF Interceptors](ftd/audit-soft-delete.md) | Adds audit fields, soft delete and opt-in query filters backed by EF Core interceptors. | 2026-12-31 | — |
 | [Build and Packaging Hardening](ftd/build-packaging-hardening.md) | Centralizes shared build/package properties, aligns assembly version with release tag, enables NuGet package validation. | 2026-12-30 | — |
 | [Cache Key Helpers and Distributed Lock](ftd/cache-keys-distributed-lock.md) | Adds tenant-scoped cache key/tag helpers and a Redis-backed distributed lock with explicit disabled mode. | 2026-12-31 | — |
+| [Query Caching Pipeline Behavior](ftd/query-caching.md) | Adds opt-in query caching and tag invalidation through an optional Application.Caching bridge package. | 2026-12-31 | — |
 | [Central Package Management](ftd/central-package-management.md) | Moves NuGet package versions into root `Directory.Packages.props` (Central Package Management). | 2026-12-30 | — |
 | [End-to-End Correlation ID](ftd/correlation-id.md) | Propagates a validated correlation identifier across HTTP, Serilog, application logging and ProblemDetails. | 2026-12-30 | — |
 | [Repository and Specification Usability](ftd/repository-specifications.md) | Adds repository extension helpers, specification composition and secondary ordering without breaking 2.x interfaces. | 2026-12-31 | — |

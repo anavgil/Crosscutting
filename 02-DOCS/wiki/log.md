@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | Query caching pipeline behavior
+- Created: `wiki/ftd/query-caching.md` and indexed it.
+- Updated: README query caching usage, AGENTS, CONTRIBUTING and CHANGELOG.
+
 ## [2026-12-31] maintenance | Transactional pipeline behavior
 - Created: `wiki/ftd/transactional-pipeline.md` and indexed it.
 - Updated: README transaction semantics, AGENTS and CHANGELOG.

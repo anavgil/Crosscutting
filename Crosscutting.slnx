@@ -7,6 +7,7 @@
   <Project Path="Croscutting.Common/Crosscutting.Common.csproj" />
   <Project Path="Crosscutting.Api/Crosscutting.Api.csproj" />
   <Project Path="Crosscutting.Base/Crosscutting.Application.csproj" />
+  <Project Path="Crosscutting.Application.Caching/Crosscutting.Application.Caching.csproj" />
   <Project Path="Crosscutting.Cache/Crosscutting.Cache.csproj" />
   <Project Path="Crosscutting.Domain/Crosscutting.Domain.csproj" />
   <Project Path="Crosscutting.Persistence.Abstractions/Crosscutting.Persistence.Abstractions.csproj" />

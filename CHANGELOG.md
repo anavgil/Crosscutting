@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - API conventions for paging, filtering and responses: `ApiPagingOptions` with `ApiPagingOptionsValidator`, `ApiPagedRequestValidator`, `PagedResult<T>.Create`, `ApiResponses` factories and whitelist-based `ApiQueryConventions` parsers for standard `sort`/`filter` query parameters.
 - Cache utilities: `CacheKeys`/`CacheKeyBuilder` for tenant-scoped keys and tags, plus `IDistributedLock` with a Redis-backed lease/timeout lock, token-safe idempotent release, cancellation support and explicit `DistributedLockUnavailableException` when Redis is disabled.
 - Transactional pipeline behavior: `ITransactionalRequest` opt-in marker, `TransactionalPipelineBehavior` (begin → handler → `CompleteAsync` → commit; rollback on exceptions/cancellation) and `ITransactionalUnitOfWork`/`IUnitOfWorkTransaction` contracts with EF implementation in `UnitOfWork<TContext>`; Application references Persistence.Abstractions without EF types.
+- Query caching bridge package `ang-Crosscutting.Application.Caching`: `ICacheableQuery` (key, tags, entry options), `QueryCachingPipelineBehavior` resolving `ICacheService` with cancellation and no caching of failed handlers, plus `ICacheInvalidatingRequest`/`CacheInvalidationPipelineBehavior` for tag invalidation after successful commands.
 
 ## [2.1.0] - 2026-12-30
 

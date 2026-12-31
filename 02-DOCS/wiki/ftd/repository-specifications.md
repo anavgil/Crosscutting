@@ -2,8 +2,12 @@
 type: ftd
 title: Repository and Specification Usability
 description: Adds repository extension helpers, specification composition and secondary ordering without breaking 2.x interfaces.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/repository-specifications
+merged: 2026-12-31
+merged_by: Alberto Navarro Gil
 ---
 
 # Repository and Specification Usability
@@ -54,5 +58,4 @@ Make common repository reads/writes and specification composition convenient whi
 - Pack of all 7 packages passed package validation against baseline `2.1.0` without changing existing interfaces.
 
 ## Next step
-
-Commit and open PR from `feat/repository-specifications`.
+Fusionado en main el 2026-12-31 (9bab533).

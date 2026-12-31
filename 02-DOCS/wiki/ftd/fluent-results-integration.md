@@ -2,7 +2,7 @@
 type: ftd
 title: FluentResults Integration
 description: Adds compatible Result pattern support for application commands and queries with stable HTTP mapping.
-status: in-progress
+status: done
 lane: ftd
 author: Alberto Navarro Gil
 branch: feat/fluent-results-integration
@@ -32,12 +32,16 @@ Provide first-class, backward-compatible support for FluentResults in `ang-Cross
 
 ## Checklist
 
-- [ ] Typed Result errors and HTTP metadata implemented.
-- [ ] Validation can produce Result failures for Result/Result<T> responses.
-- [ ] API mapping added without changing existing mappers.
-- [ ] Existing and new tests pass.
-- [ ] README, CHANGELOG, AGENTS and wiki updated.
+- [x] Typed Result errors and HTTP metadata implemented.
+- [x] Validation can produce Result failures for Result/Result<T> responses.
+- [x] API mapping added without changing existing mappers.
+- [x] Existing and new tests pass.
+- [x] README, CHANGELOG, AGENTS and wiki updated.
 
 ## Evidence
 
-Pending implementation.
+- Added typed result errors in `Croscutting.Common/Results/ResultErrors.cs`.
+- Added `FluentResultsProblemDetailsMapper` for status 400/401/403/404/409/503 and validation metadata.
+- Updated `ValidationPipelineBehavior` to return `Result`/`Result<T>` validation failures while preserving `CustomValidationException` for ordinary response types.
+- Added `FluentResultsTests` covering `Result`, `Result<T>`, typed status mapping and validation metadata.
+- Release build and 138-test suite pass; 2 Redis container tests are skipped locally without Docker.

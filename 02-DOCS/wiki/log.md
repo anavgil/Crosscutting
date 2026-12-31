@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] feature | FluentResults integration
+- Added opt-in typed Result errors, validation behavior support and API ProblemDetails mapping while preserving existing contracts.
+- Added tests and updated README/CHANGELOG/AGENTS/wiki.
+
 ## [2026-12-31] bug fix | MediatR validator scoped resolution
 - Fixed startup validation to inspect `IServiceCollection` handler descriptors instead of instantiating handlers from the root provider.
 - Added scoped-handler regression coverage and updated CHANGELOG/wiki.

@@ -15,6 +15,7 @@ public sealed class ExceptionProblemDetailsMapperTests
     [DataRow(typeof(ForbiddenException), StatusCodes.Status403Forbidden)]
     [DataRow(typeof(NotFoundException), StatusCodes.Status404NotFound)]
     [DataRow(typeof(ConflictException), StatusCodes.Status409Conflict)]
+    [DataRow(typeof(ServiceUnavailableException), StatusCodes.Status503ServiceUnavailable)]
     [DataRow(typeof(InvalidOperationException), StatusCodes.Status409Conflict)]
     [DataRow(typeof(Exception), StatusCodes.Status500InternalServerError)]
     public void Exception_types_map_to_expected_status(Type exceptionType, int statusCode)

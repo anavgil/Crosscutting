@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | Idempotent command handling
+- Created: `wiki/ftd/idempotent-commands.md` and indexed it.
+- Updated: README idempotency usage, AGENTS and CHANGELOG.
+
 ## [2026-12-31] maintenance | Query caching pipeline behavior
 - Created: `wiki/ftd/query-caching.md` and indexed it.
 - Updated: README query caching usage, AGENTS, CONTRIBUTING and CHANGELOG.

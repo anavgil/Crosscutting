@@ -1,8 +1,10 @@
 using Croscutting.Common.Configurations.Redis;
+using Crosscutting.Cache.Idempotency;
 using Crosscutting.Cache.Locking;
 using Crosscutting.Cache.Options;
 using Crosscutting.Cache.Services.Abstraction;
 using Crosscutting.Cache.Services.Implementation;
+using Crosscutting.Common.Idempotency;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -93,6 +95,7 @@ namespace Crosscutting.Cache.DependencyInjection
             });
 
             services.TryAddSingleton<ICacheService, HybridCacheService>();
+            services.TryAddSingleton<IIdempotencyStore, CacheIdempotencyStore>();
 
             return services;
         }

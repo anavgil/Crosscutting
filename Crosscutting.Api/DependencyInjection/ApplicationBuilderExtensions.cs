@@ -40,6 +40,10 @@ public static class ApplicationBuilderExtensions
         app.UseSerilogRequestLogging();
         app.UseExceptionHandler();
 
+        if (settings.UseIdempotency)
+        {
+            app.UseIdempotency();
+        }
 
         if (settings.UseRateLimit)
             app.UseRateLimiter();

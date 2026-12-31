@@ -3,7 +3,7 @@
 Shared crosscutting concerns for the `ang-*` services, as a set of **.NET 10** class libraries (`net10.0`, migrated from .NET 8 in December 2026):
 
 - **API pipeline** — Serilog request logging, exception handling + ProblemDetails, configurable security headers, explicit CORS origins, antiforgery, rate limiting, health checks (`/health`), API versioning (Asp.Versioning) and OpenTelemetry traces/metrics exported to an OTLP collector.
-- **Application pipeline** — MediatR with validation and request/response logging pipeline behaviors, FluentValidation and Mapster wired through DI.
+- **Application pipeline** — MediatR with validation, logging and transactional pipeline behaviors, optional query caching (`ang-Crosscutting.Application.Caching`), FluentValidation and Mapster wired through DI.
 - **Persistence** — generic repository, unit of work and specification pattern on top of Entity Framework Core.
 - **Cache** — `ICacheService` over StackExchange.Redis, with an in-memory fallback.
 - **Configuration** — binders for `GlobalSettings`, Serilog, exceptions and Redis, plus `CustomValidationException`.
@@ -23,6 +23,7 @@ Published from this repository (package id = `ang-<assembly>`):
 | `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, `CustomValidationException` |
 | `ang-Crosscutting.Domain` | `Crosscutting.Domain/` | Identity-based entity base and domain primitives (no EF Core dependency) |
 | `ang-Crosscutting.Application` | `Crosscutting.Base/` | MediatR behaviors, FluentValidation, Mapster, API messages/DTOs |
+| `ang-Crosscutting.Application.Caching` | `Crosscutting.Application.Caching/` | Optional query caching and cache invalidation pipeline behaviors |
 | `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, middlewares, endpoints, observability |
 | `ang-Crosscutting.Persistence` | `Crosscutting.Persistence/` | Repository, unit of work, specifications, pagination |
 | `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
@@ -170,6 +171,49 @@ With `ConfigurePersistenceLayer<TContext>()` (or any `ITransactionalUnitOfWork` 
 - Cleanup rollback uses `CancellationToken.None` so a canceled request still attempts rollback; the original exception or cancellation is rethrown.
 - The persistence bridge is `ang-Crosscutting.Persistence.Abstractions` (`ITransactionalUnitOfWork` and `IUnitOfWorkTransaction`); the EF Core implementation lives in `Crosscutting.Persistence` and no EF types appear in application-facing contracts.
 - Domain events raised during a handler still need outbox semantics to guarantee reliable dispatch after commit; publishing them before commit can lose events or emit events for rolled-back changes.
+
+#### Query caching
+
+Query caching lives in the optional bridge package `ang-Crosscutting.Application.Caching`, so `ang-Crosscutting.Application` has no dependency on Cache. Register `AddCache` (for `ICacheService`) and call `AddApplicationCaching()` after `AddApplicationCrosscutting(...)` so validation and logging run before cache access:
+
+```csharp
+using Crosscutting.Application.Caching;
+using Crosscutting.Application.Caching.DependencyInjection;
+using Crosscutting.Cache.Keys;
+using Microsoft.Extensions.Caching.Hybrid;
+
+services.AddApplicationCrosscutting(typeof(Program).Assembly);
+services.AddCache(configuration);
+services.AddApplicationCaching();
+
+public sealed record GetProductQuery(Guid ProductId, string? TenantId)
+    : IQuery<string>, IRequest<string>, ICacheableQuery
+{
+    public string CacheKey => CacheKeys.Create("products", TenantId, "by-id", ProductId.ToString());
+    public IReadOnlyCollection<string> CacheTags => [CacheKeys.CreateTag("products", TenantId)];
+    public HybridCacheEntryOptions? EntryOptions => new()
+    {
+        Expiration = TimeSpan.FromMinutes(5),
+        LocalCacheExpiration = TimeSpan.FromMinutes(1)
+    };
+}
+```
+
+`ICacheableQuery` exposes `CacheKey` (required, non-empty), `CacheTags` (default empty) and `EntryOptions` (default `null`). The behavior calls `ICacheService.GetOrCreateAsync` with those values and the request cancellation token. Handler exceptions propagate and are not cached; non-cacheable queries pass through unchanged. Empty keys or tags fail with `InvalidOperationException` before touching the cache.
+
+Write commands can invalidate cached queries by implementing `ICacheInvalidatingRequest`:
+
+```csharp
+using Crosscutting.Application.Caching;
+
+public sealed record UpdateProductCommand(Guid ProductId, string? TenantId)
+    : ICommand<bool>, IRequest<bool>, ICacheInvalidatingRequest
+{
+    public IReadOnlyCollection<string> CacheTags => [CacheKeys.CreateTag("products", TenantId)];
+}
+```
+
+After the handler succeeds, `CacheInvalidationPipelineBehavior` calls `ICacheService.RemoveByTagAsync` for each tag (respecting cancellation); a failed handler leaves the cache untouched. Use tenant-scoped tags from `CacheKeys.CreateTag` so invalidation stays isolated per tenant.
 
 #### API paging, filtering and response conventions
 
@@ -518,6 +562,7 @@ When payload logging is enabled, serialized request/response bodies are truncate
 |---|---|---|
 | `Croscutting.Common/` | `Crosscutting.Common` | Directory name is misspelled on purpose — renaming breaks CI `PROJECT_PATH` and `ProjectReference` paths |
 | `Crosscutting.Base/` | `Crosscutting.Application` | Directory and assembly names intentionally differ |
+| `Crosscutting.Application.Caching/` | `Crosscutting.Application.Caching` | Optional bridge package between Application and Cache |
 | `Crosscutting.Api/` | `Crosscutting.Api` | `Microsoft.NET.Sdk` + explicit `FrameworkReference: Microsoft.AspNetCore.App` |
 | `Crosscutting.Cache/`, `Crosscutting.Persistence*/` | same as directory | Published EF Core and caching packages |
 | `Crosscutting.Domain/` | `Crosscutting.Domain` | Published pure domain package (`ang-Crosscutting.Domain`); no EF Core dependency |
@@ -535,7 +580,7 @@ dotnet build Crosscutting.slnx -c Release   # required before publishing
 The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.
 
 - `ci.yml` validates pull requests with Release build, `dotnet format --verify-no-changes`, tests plus coverage report, vulnerable-package audit, and package validation.
-- Seven GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
+- Eight GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.
 
 ## Notable version pins

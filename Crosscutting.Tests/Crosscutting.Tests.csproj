@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Croscutting.Common\Crosscutting.Common.csproj" />
     <ProjectReference Include="..\Crosscutting.Base\Crosscutting.Application.csproj" />
+    <ProjectReference Include="..\Crosscutting.Application.Caching\Crosscutting.Application.Caching.csproj" />
     <ProjectReference Include="..\Crosscutting.Api\Crosscutting.Api.csproj" />
     <ProjectReference Include="..\Crosscutting.Cache\Crosscutting.Cache.csproj" />
     <ProjectReference Include="..\Crosscutting.Persistence\Crosscutting.Persistence.csproj" />

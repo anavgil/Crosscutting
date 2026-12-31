@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>ang-$(AssemblyName)</PackageId>
+    <Title>Crosscutting.Application.Caching</Title>
+    <Description>Optional query caching pipeline behavior bridging Application and Cache</Description>
+    <PackageTags>crosscutting;cache;mediatr;application</PackageTags>
+    <!-- No NuGet baseline exists before the first publish; re-enable after publishing. -->
+    <EnablePackageValidation>false</EnablePackageValidation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Crosscutting.Base\Crosscutting.Application.csproj" />
+    <ProjectReference Include="..\Crosscutting.Cache\Crosscutting.Cache.csproj" />
+  </ItemGroup>
+
+</Project>

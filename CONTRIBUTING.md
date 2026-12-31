@@ -42,5 +42,5 @@ Requirements:
 ## Releases
 
 - Maintainers publish releases from `v*` tags (for example `v2.0.1.0`; NuGet normalizes it to `2.0.1`).
-- The seven package workflows pack and publish through NuGet Trusted Publishing (OIDC); no long-lived API keys are used.
+- The eight package workflows pack and publish through NuGet Trusted Publishing (OIDC); no long-lived API keys are used.
 - After a release is available on NuGet, update `PackageValidationBaselineVersion` in `Directory.Build.props`.

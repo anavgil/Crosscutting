@@ -1,7 +1,10 @@
+using Crosscutting.Persistence.Abstractions.Auditing;
 using Crosscutting.Persistence.Abstractions.UoW;
+using Crosscutting.Persistence.Interceptors;
 using Crosscutting.Persistence.UoW.Implementation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Crosscutting.Persistence.DependencyInjection
 {
@@ -12,7 +15,19 @@ namespace Crosscutting.Persistence.DependencyInjection
             //https://genericrepository.readthedocs.io/en/latest/getting-started/
             //
 
+            services.TryAddScoped<ICurrentUserProvider, NullCurrentUserProvider>();
+            services.TryAddSingleton(TimeProvider.System);
+            services.TryAddScoped<SoftDeleteInterceptor>();
+            services.TryAddScoped<AuditableEntityInterceptor>();
+
             services.AddScoped<IUnitOfWork, UnitOfWork<TContext>>();
+
+            services.AddDbContext<TContext>((serviceProvider, options) =>
+            {
+                options.AddInterceptors(
+                    serviceProvider.GetRequiredService<SoftDeleteInterceptor>(),
+                    serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
+            });
 
             return services;
         }

@@ -172,6 +172,54 @@ For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are paramet
 
 `IUnitOfWork.Rollback()` reloads Modified/Deleted tracked entities and detaches Added entities. `RollbackAsync(...)` is the preferred async form. UnitOfWork disposal clears repository cache but does not dispose the injected `DbContext`; DI owns the DbContext lifetime.
 
+#### Auditing and soft delete
+
+Entities can opt into audit and soft-delete fields through `IAuditableEntity` and `ISoftDeletable` from `Crosscutting.Persistence.Abstractions.Auditing`:
+
+```csharp
+using Crosscutting.Persistence.Abstractions.Auditing;
+
+public sealed class Product : IAuditableEntity, ISoftDeletable
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+
+    public DateTimeOffset CreatedAt { get; set; }
+    public string? CreatedBy { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public string? UpdatedBy { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public string? DeletedBy { get; set; }
+}
+```
+
+`ConfigurePersistenceLayer` registers two scoped `SaveChangesInterceptor`s:
+
+- `AuditableEntityInterceptor` stamps `CreatedAt`/`CreatedBy` on insert and `UpdatedAt`/`UpdatedBy` on update; created fields are protected from later modifications.
+- `SoftDeleteInterceptor` converts deletes into updates setting `IsDeleted`, `DeletedAt` and `DeletedBy`; if the entity also implements `IAuditableEntity`, the update audit fields are stamped too.
+
+The current user comes from `ICurrentUserProvider`. The default `NullCurrentUserProvider` leaves user fields null; register your own provider to populate them, for example from an authenticated principal without adding ASP.NET Core dependencies to Persistence:
+
+```csharp
+builder.Services.AddScoped<ICurrentUserProvider, MyCurrentUserProvider>();
+builder.Services.ConfigurePersistenceLayer<MyDbContext>();
+```
+
+`TimeProvider` is used for timestamps (`TimeProvider.System` is registered when none exists).
+
+Enable query filtering for soft-deleted rows in `OnModelCreating`:
+
+```csharp
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.ApplySoftDeleteQueryFilters();
+}
+```
+
+Filtered queries omit soft-deleted rows; use `IgnoreQueryFilters()` for administrative/audit queries or read the row explicitly. Soft-deleted rows remain physically present, so unique indexes still include them and cascade/schema migrations must account for that; use filtered unique indexes or design business keys accordingly. Audit `CreatedBy`/`UpdatedBy`/`DeletedBy` values should contain only non-sensitive identifiers.
+
 ### 5. Cache — `AddCache`
 
 ```csharp

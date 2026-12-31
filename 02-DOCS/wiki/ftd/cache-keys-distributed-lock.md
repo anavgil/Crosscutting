@@ -2,8 +2,12 @@
 type: ftd
 title: Cache Key Helpers and Distributed Lock
 description: Adds tenant-scoped cache key/tag conventions and a Redis-backed distributed lock with explicit disabled mode.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/cache-locks
+merged: 2026-12-31
+merged_by: Alberto Navarro Gil
 ---
 
 # Cache Key Helpers and Distributed Lock
@@ -53,5 +57,4 @@ Make cache keys consistent and tenant-aware, and provide a cancellation-aware di
 - Pack of all 7 packages passed package validation against baseline `2.1.0`.
 
 ## Next step
-
-Commit and open PR from `feat/cache-locks`.
+Fusionado en main el 2026-12-31 (56a992d).

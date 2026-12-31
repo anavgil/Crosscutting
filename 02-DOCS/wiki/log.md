@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] bug fix | MediatR validator scoped resolution
+- Fixed startup validation to inspect `IServiceCollection` handler descriptors instead of instantiating handlers from the root provider.
+- Added scoped-handler regression coverage and updated CHANGELOG/wiki.
+
 ## [2026-12-31] maintenance | DI and middleware hardening
 - Created: `wiki/ftd/di-middleware-hardening.md` and indexed it.
 - Updated: README pipeline/caching/persistence guidance, AGENTS and CHANGELOG.

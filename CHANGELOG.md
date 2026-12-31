@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Startup MediatR contract validation no longer resolves handlers from the root DI provider or instantiates scoped dependencies; command/query and event handlers are validated from `IServiceCollection` descriptors.
 - Security headers and the correlation ID header are preserved on exception-handled responses (re-applied on response start and before completion) and cover short-circuited responses such as idempotency validation errors, rate limiter `429`, health checks and ProblemDetails errors.
 - `CustomExceptionHandler` now sets the HTTP response status code from the mapped `ProblemDetails`, so domain-neutral exceptions return their mapped status (for example `404` instead of `500`).
 - Middleware ordering keeps correlation, security headers and exception handling before routing/CORS/authentication/authorization, and idempotency, rate limiting and health checks after them; rate limiting runs after routing.

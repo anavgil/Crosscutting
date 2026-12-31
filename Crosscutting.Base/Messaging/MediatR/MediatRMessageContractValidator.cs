@@ -7,17 +7,19 @@ namespace Crosscutting.Application.Messaging.MediatR;
 
 internal sealed class MediatRMessageContractValidator(
     Assembly configurationAssembly,
-    IServiceProvider serviceProvider) : IHostedService
+    IServiceCollection services) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(configurationAssembly);
 
+        IServiceCollection descriptors = services;
+
         foreach (var type in configurationAssembly.DefinedTypes
                      .Where(t => t is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false }))
         {
-            ValidateCommandsAndQueries(type);
-            ValidateEvents(type);
+            ValidateCommandsAndQueries(type, descriptors);
+            ValidateEvents(type, descriptors);
         }
 
         return Task.CompletedTask;
@@ -25,7 +27,7 @@ internal sealed class MediatRMessageContractValidator(
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    private void ValidateCommandsAndQueries(TypeInfo type)
+    private static void ValidateCommandsAndQueries(TypeInfo type, IServiceCollection services)
     {
         foreach (var applicationInterface in type.ImplementedInterfaces
                      .Where(i => i.IsGenericType &&
@@ -42,7 +44,7 @@ internal sealed class MediatRMessageContractValidator(
             }
 
             var handlerInterface = typeof(IRequestHandler<,>).MakeGenericType(type, resultType);
-            var handlers = serviceProvider.GetServices(handlerInterface).Count();
+            var handlers = services.Count(descriptor => descriptor.ServiceType == handlerInterface);
 
             if (handlers != 1)
             {
@@ -52,7 +54,7 @@ internal sealed class MediatRMessageContractValidator(
         }
     }
 
-    private void ValidateEvents(TypeInfo type)
+    private static void ValidateEvents(TypeInfo type, IServiceCollection services)
     {
         if (!typeof(IEvent).IsAssignableFrom(type))
             return;
@@ -64,7 +66,7 @@ internal sealed class MediatRMessageContractValidator(
         }
 
         var handlerInterface = typeof(INotificationHandler<>).MakeGenericType(type);
-        var handlers = serviceProvider.GetServices(handlerInterface).Count();
+        var handlers = services.Count(descriptor => descriptor.ServiceType == handlerInterface);
 
         if (handlers == 0)
         {

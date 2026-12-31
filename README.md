@@ -172,6 +172,32 @@ For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are paramet
 
 `IUnitOfWork.Rollback()` reloads Modified/Deleted tracked entities and detaches Added entities. `RollbackAsync(...)` is the preferred async form. UnitOfWork disposal clears repository cache but does not dispose the injected `DbContext`; DI owns the DbContext lifetime.
 
+#### Repository helpers and specifications
+
+Repository convenience operations are extension methods so `IRepository<TEntity>` remains compatible for 2.x:
+
+```csharp
+var exists = await repository.ExistsAsync(product => product.Sku == sku, ct);
+var any = await repository.AnyAsync(product => product.Price > 100, ct);
+var count = await repository.CountAsync(product => product.IsActive, ct);
+var product = await repository.GetByIdAsync(productId, ct); // entity implements IEntity<TKey>
+
+repository.AddRange(newProducts);
+repository.RemoveRange(obsoleteProducts);
+```
+
+`CountAsync` uses the standard pagination contract (`GetPaginatedAsync` with page size 1 and `IPaginate.TotalPages`), so custom repository implementations must keep standard paging semantics. `GetByIdAsync` requires the entity to implement `IEntity<TKey>`.
+
+Specifications keep the existing `ISpecification<TEntity>` interface and support fluent criteria composition:
+
+```csharp
+var activeRecent = new ActiveProductsSpec().And(new CreatedSinceSpec(since));
+var activeOrFeatured = new ActiveProductsSpec().Or(new FeaturedProductsSpec());
+var inactive = new ActiveProductsSpec().Not();
+```
+
+`And`/`Or` merge includes and preserve ordering/paging metadata; `Not` requires criteria and throws otherwise. Derive from `Specification<TEntity>` and use `AddThenBy`/`AddThenByDescending` for secondary ordering; `SpecificationBuilder<TEntity>` applies them through the optional `ISpecificationOrdering<TEntity>` contract. `ApplyPaging` requires `skip >= 0` and `take >= 1`, and the builder rejects invalid paging contracts from custom `ISpecification<TEntity>` implementations. Blank string includes are ignored.
+
 #### Auditing and soft delete
 
 Entities can opt into audit and soft-delete fields through `IAuditableEntity` and `ISoftDeletable` from `Crosscutting.Persistence.Abstractions.Auditing`:

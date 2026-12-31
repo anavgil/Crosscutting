@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | Repository and specification usability
+- Created: `wiki/ftd/repository-specifications.md` and indexed it.
+- Updated: README repository/specification usage and CHANGELOG.
+
 ## [2026-12-31] maintenance | Auditing and soft delete with EF interceptors
 - Created: `wiki/ftd/audit-soft-delete.md` and indexed it.
 - Updated: README persistence behavior, AGENTS and CHANGELOG.

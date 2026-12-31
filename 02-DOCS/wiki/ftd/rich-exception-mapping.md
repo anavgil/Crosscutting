@@ -2,8 +2,12 @@
 type: ftd
 title: Rich Exception Mapping and ProblemDetails
 description: Adds domain-neutral HTTP exceptions and a shared ProblemDetails mapper for consistent API errors.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/rich-exception-mapping
+merged: 2026-12-30
+merged_by: Alberto Navarro Gil
 ---
 
 # Rich Exception Mapping and ProblemDetails
@@ -61,5 +65,4 @@ Provide predictable HTTP status codes and structured ProblemDetails responses ac
 - Tests: 62 passed, 1 Redis Testcontainer skipped locally without Docker.
 
 ## Next step
-
-Run vulnerability audit and pack validation, then commit and open PR from `feat/rich-exception-mapping`.
+Fusionado en main el 2026-12-30 (a91b856).

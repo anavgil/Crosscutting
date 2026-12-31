@@ -3,7 +3,7 @@ type: plan
 title: Crosscutting Feature Roadmap
 description: Phased plan for domain, API, persistence, application, cache and integration capabilities after release 2.1.0.
 status: proposed
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Crosscutting Feature Roadmap
@@ -73,7 +73,11 @@ Resolve these before the affected FTD starts; record the decision in that FTD.
 | R9 | Transactional pipeline behavior | Application + Persistence bridge | M | 2.x minor | D1, R5 | 2.4.0 |
 | R10 | Query caching pipeline behavior | Application + Cache bridge | M | 2.x minor | D1 | 2.4.0 |
 | R11 | Idempotent command handling | Application, Api, Cache/Persistence | M/L | 2.x minor | D1, D3, R8 | 2.4.0 |
-| R12 | Outbox and inbox for reliable integration | New package or Persistence + Application | L | 3.0.0 | D4, R1, R5 | 3.0.0 |
+| R12 | Outbox and inbox for reliable integration | New package or Persistence + Application | L | 3.0.0 | D4, R1, R5 | 3.0.0 (pending analysis) |
+
+> **R12 status:** pending detailed analysis. Do not open an implementation FTD
+> until the scope and the D4 decision gate (package ownership, schema,
+> dispatcher host, retry/backoff and poison-message handling) are reviewed.
 
 ## Phase 1 — Domain foundations and API visibility (2.2.0)
 
@@ -219,7 +223,11 @@ concurrent duplicates and storage-unavailable behavior.
 
 ## Phase 4 — Reliable integration (3.0.0)
 
-### R12 — Outbox and inbox
+### R12 — Outbox and inbox (pending detailed analysis)
+
+> **Status:** deferred on 2026-12-31 pending a detailed analysis of package
+> ownership, schema/migrations, dispatcher hosting, retry/backoff and inbox
+> deduplication. See `wiki/ftd/r12-pending-analysis.md`.
 
 - Persist domain/integration events in the same transaction as entity changes
   through an outbox table and dispatcher/background service.

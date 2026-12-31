@@ -12,24 +12,13 @@ namespace Crosscutting.Persistence.DependencyInjection
     {
         public static IServiceCollection ConfigurePersistenceLayer<TContext>(this IServiceCollection services) where TContext : DbContext
         {
-            //https://genericrepository.readthedocs.io/en/latest/getting-started/
-            //
+            ArgumentNullException.ThrowIfNull(services);
 
-            services.TryAddScoped<ICurrentUserProvider, NullCurrentUserProvider>();
-            services.TryAddSingleton(TimeProvider.System);
-            services.TryAddScoped<SoftDeleteInterceptor>();
-            services.TryAddScoped<AuditableEntityInterceptor>();
-
-            services.AddScoped<IUnitOfWork, UnitOfWork<TContext>>();
-            services.AddScoped<ITransactionalUnitOfWork>(serviceProvider =>
-                (ITransactionalUnitOfWork)serviceProvider.GetRequiredService<IUnitOfWork>());
-
-            services.AddDbContext<TContext>((serviceProvider, options) =>
-            {
-                options.AddInterceptors(
-                    serviceProvider.GetRequiredService<SoftDeleteInterceptor>(),
-                    serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
-            });
+            services.ConfigurePersistenceLayerCore<TContext>();
+            services.TryAddScoped<IUnitOfWork>(serviceProvider =>
+                serviceProvider.GetRequiredService<IUnitOfWork<TContext>>());
+            services.TryAddScoped<ITransactionalUnitOfWork>(serviceProvider =>
+                serviceProvider.GetRequiredService<ITransactionalUnitOfWork<TContext>>());
 
             return services;
         }
@@ -38,9 +27,10 @@ namespace Crosscutting.Persistence.DependencyInjection
             where TContext : DbContext
             where TContext1 : DbContext
         {
+            ArgumentNullException.ThrowIfNull(services);
 
             services.ConfigurePersistenceLayer<TContext>();
-            services.ConfigurePersistenceLayer<TContext1>();
+            services.ConfigurePersistenceLayerCore<TContext1>();
 
             return services;
         }
@@ -50,10 +40,37 @@ namespace Crosscutting.Persistence.DependencyInjection
             where TContext1 : DbContext
             where TContext2 : DbContext
         {
+            ArgumentNullException.ThrowIfNull(services);
 
             services.ConfigurePersistenceLayer<TContext>();
-            services.ConfigurePersistenceLayer<TContext1>();
-            services.ConfigurePersistenceLayer<TContext2>();
+            services.ConfigurePersistenceLayerCore<TContext1>();
+            services.ConfigurePersistenceLayerCore<TContext2>();
+
+            return services;
+        }
+
+        private static IServiceCollection ConfigurePersistenceLayerCore<TContext>(this IServiceCollection services) where TContext : DbContext
+        {
+            //https://genericrepository.readthedocs.io/en/latest/getting-started/
+            //
+
+            services.TryAddScoped<ICurrentUserProvider, NullCurrentUserProvider>();
+            services.TryAddSingleton(TimeProvider.System);
+            services.TryAddScoped<SoftDeleteInterceptor>();
+            services.TryAddScoped<AuditableEntityInterceptor>();
+
+            services.TryAddScoped<UnitOfWork<TContext>>();
+            services.TryAddScoped<IUnitOfWork<TContext>>(serviceProvider =>
+                serviceProvider.GetRequiredService<UnitOfWork<TContext>>());
+            services.TryAddScoped<ITransactionalUnitOfWork<TContext>>(serviceProvider =>
+                serviceProvider.GetRequiredService<UnitOfWork<TContext>>());
+
+            services.AddDbContext<TContext>((serviceProvider, options) =>
+            {
+                options.AddInterceptors(
+                    serviceProvider.GetRequiredService<SoftDeleteInterceptor>(),
+                    serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
+            });
 
             return services;
         }

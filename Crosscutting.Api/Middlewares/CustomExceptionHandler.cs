@@ -10,6 +10,7 @@ public class CustomExceptionHandler(IProblemDetailsService problemDetailsService
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         var problemDetails = ExceptionProblemDetailsMapper.Map(httpContext, exception);
+        httpContext.Response.StatusCode = problemDetails.Status ?? StatusCodes.Status500InternalServerError;
 
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {

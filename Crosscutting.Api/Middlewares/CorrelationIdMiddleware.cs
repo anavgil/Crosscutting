@@ -19,14 +19,34 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next, IOptions<Corre
         var correlationId = ResolveCorrelationId(context);
 
         context.Items[CorrelationIdOptions.HttpContextItemKey] = correlationId;
-        context.Response.Headers[options.HeaderName] = correlationId;
+        ApplyHeader(context, correlationId);
+
+        // Re-apply the header if the exception handler clears the response before writing ProblemDetails.
+        context.Response.OnStarting(() =>
+        {
+            ApplyHeader(context, correlationId);
+            return Task.CompletedTask;
+        });
 
         using (CorrelationContext.BeginScope(correlationId))
         using (LogContext.PushProperty(CorrelationIdOptions.LogPropertyName, correlationId))
         {
-            await next(context);
+            try
+            {
+                await next(context);
+            }
+            finally
+            {
+                if (!context.Response.HasStarted)
+                {
+                    ApplyHeader(context, correlationId);
+                }
+            }
         }
     }
+
+    private void ApplyHeader(HttpContext context, string correlationId)
+        => context.Response.Headers[options.HeaderName] = correlationId;
 
     public static string? GetCorrelationId(HttpContext context)
     {

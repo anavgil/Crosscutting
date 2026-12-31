@@ -20,6 +20,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Transactional pipeline behavior: `ITransactionalRequest` opt-in marker, `TransactionalPipelineBehavior` (begin → handler → `CompleteAsync` → commit; rollback on exceptions/cancellation) and `ITransactionalUnitOfWork`/`IUnitOfWorkTransaction` contracts with EF implementation in `UnitOfWork<TContext>`; Application references Persistence.Abstractions without EF types.
 - Query caching bridge package `ang-Crosscutting.Application.Caching`: `ICacheableQuery` (key, tags, entry options), `QueryCachingPipelineBehavior` resolving `ICacheService` with cancellation and no caching of failed handlers, plus `ICacheInvalidatingRequest`/`CacheInvalidationPipelineBehavior` for tag invalidation after successful commands.
 - Idempotent command handling: `IIdempotencyStore`, `IdempotencyOptions`/`IdempotencyOptionsValidator`, `IIdempotencyScopeProvider` and `IdempotencyMiddleware` (`Idempotency-Key` header, response replay, payload-conflict and concurrent-duplicate `409`, expiry, tenant/user scoping, invalid-key `400`, storage-unavailable `503`) enabled with `GlobalSettings.SetIdempotency()`, plus the cache-backed `CacheIdempotencyStore` registered by `AddCache` and `ServiceUnavailableException` mapped to `503`.
+- Split API middleware extensions `UseCrosscuttingApiEarly()` and `UseCrosscuttingApiLate(settings)` for placing routing, CORS, authentication, authorization and antiforgery between the cross-cutting stages; `UseCrosscuttingApi(settings)` remains as a compatibility wrapper.
+- Per-context persistence units of work: `IUnitOfWork<TContext>` and `ITransactionalUnitOfWork<TContext>` in `Persistence.Abstractions`, implemented by `UnitOfWork<TContext>` and registered by `ConfigurePersistenceLayer` for single- and multi-context setups.
+
+### Changed
+
+- `AddCrosscuttingApi` no longer calls `AddSerilog()` and does not replace the host `ILoggerFactory`; configure Serilog in the host (`UseCrosscuttingLogging()`/`UseSerilog(...)`). `UseCrosscuttingApiEarly()` registers Serilog request logging only when Serilog's `DiagnosticContext` is present.
+- Query caching and cache invalidation behaviors are inserted between logging and transactional behavior (`Validation → Logging → QueryCaching → CacheInvalidation → Transactional → handler`), so cache hits skip transactions and invalidation runs only after a successful commit. `AddApplicationCaching()` throws a clear `InvalidOperationException` when called before `AddApplicationCrosscutting(...)`.
+- Multi-context `ConfigurePersistenceLayer` overloads no longer register duplicate non-generic `IUnitOfWork`/`ITransactionalUnitOfWork` descriptors; typed per-context registrations are used and the non-generic aliases deterministically point to the first configured context.
+
+### Fixed
+
+- Security headers and the correlation ID header are preserved on exception-handled responses (re-applied on response start and before completion) and cover short-circuited responses such as idempotency validation errors, rate limiter `429`, health checks and ProblemDetails errors.
+- `CustomExceptionHandler` now sets the HTTP response status code from the mapped `ProblemDetails`, so domain-neutral exceptions return their mapped status (for example `404` instead of `500`).
+- Middleware ordering keeps correlation, security headers and exception handling before routing/CORS/authentication/authorization, and idempotency, rate limiting and health checks after them; rate limiting runs after routing.
 
 ## [2.1.0] - 2026-12-30
 

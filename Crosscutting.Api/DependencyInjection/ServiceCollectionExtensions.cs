@@ -23,7 +23,6 @@ using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using Serilog;
 
 namespace Crosscutting.Api.DependencyInjection;
 
@@ -100,7 +99,6 @@ public static class ServiceCollectionExtensions
 
                     };
                 })
-                .AddSerilog()
                 .AddRouting()
                 .AddCrosscuttingCors();
 

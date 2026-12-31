@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | DI and middleware hardening
+- Created: `wiki/ftd/di-middleware-hardening.md` and indexed it.
+- Updated: README pipeline/caching/persistence guidance, AGENTS and CHANGELOG.
+
 ## [2026-12-31] maintenance | R12 outbox and inbox deferred
 - Created: `wiki/ftd/r12-pending-analysis.md` and indexed it.
 - Updated: roadmap R12 status to pending detailed analysis.

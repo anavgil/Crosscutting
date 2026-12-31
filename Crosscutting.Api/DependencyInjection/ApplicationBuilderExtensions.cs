@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
+using Serilog.Extensions.Hosting;
 
 namespace Crosscutting.Api.DependencyInjection;
 
@@ -34,11 +35,57 @@ public static class ApplicationBuilderExtensions
         return app;
     }
 
-    public static IApplicationBuilder UseCrosscuttingApi(this IApplicationBuilder app, GlobalSettings settings)
+    /// <summary>
+    /// Registers the cross-cutting middleware that must run before routing, CORS and authentication:
+    /// correlation ID, Serilog request logging (when Serilog is configured), security headers and exception handling.
+    /// Correlation and security headers wrap exception handling so they are still present when an exception
+    /// handler clears and rewrites the response.
+    /// </summary>
+    public static IApplicationBuilder UseCrosscuttingApiEarly(this IApplicationBuilder app)
     {
+        ArgumentNullException.ThrowIfNull(app);
+
         app.UseCorrelationId();
-        app.UseSerilogRequestLogging();
+
+        if (app.ApplicationServices.GetService<DiagnosticContext>() is not null)
+        {
+            app.UseSerilogRequestLogging();
+        }
+
+        app.UseRequestSecurity();
         app.UseExceptionHandler();
+
+        return app;
+    }
+
+    public static IApplicationBuilder UseCrosscuttingApiLate(this IApplicationBuilder app)
+    {
+        GlobalSettings settings = new();
+
+        app.UseCrosscuttingApiLate(settings);
+
+        return app;
+    }
+
+    public static IApplicationBuilder UseCrosscuttingApiLate(this IApplicationBuilder app, Action<GlobalSettings>? setupSettings = null)
+    {
+        GlobalSettings settings = new();
+
+        setupSettings?.Invoke(settings);
+
+        app.UseCrosscuttingApiLate(settings);
+
+        return app;
+    }
+
+    /// <summary>
+    /// Registers middleware that must run after routing and authentication: idempotency,
+    /// rate limiting and health checks.
+    /// </summary>
+    public static IApplicationBuilder UseCrosscuttingApiLate(this IApplicationBuilder app, GlobalSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        ArgumentNullException.ThrowIfNull(settings);
 
         if (settings.UseIdempotency)
         {
@@ -46,15 +93,33 @@ public static class ApplicationBuilderExtensions
         }
 
         if (settings.UseRateLimit)
+        {
             app.UseRateLimiter();
+        }
 
         //if (settings.UseCarter)
         //    app.UseCarterMiddleware();
 
         if (settings.UseHealthChecks)
+        {
             app.UseHealthchecksMiddleware();
+        }
 
-        app.UseRequestSecurity();
+        return app;
+    }
+
+    /// <summary>
+    /// Convenience overload that registers the early and late cross-cutting middleware back-to-back.
+    /// When using CORS, authentication or authorization, call <see cref="UseCrosscuttingApiEarly"/> before them
+    /// and <see cref="UseCrosscuttingApiLate(IApplicationBuilder, GlobalSettings)"/> after them instead.
+    /// </summary>
+    public static IApplicationBuilder UseCrosscuttingApi(this IApplicationBuilder app, GlobalSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        app.UseCrosscuttingApiEarly();
+        app.UseCrosscuttingApiLate(settings);
 
         return app;
     }

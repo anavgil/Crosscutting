@@ -66,7 +66,7 @@ builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
 | `SetApiVersioning()` | Asp.Versioning with URL-segment and `X-Api-Version` header readers, versions reported through the API explorer |
 | `SetIdempotency()` | Enables `IdempotencyMiddleware` in `UseCrosscuttingApi` for mutating requests carrying an `Idempotency-Key` header |
 
-Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`) and routing.
+Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, routing and CORS. `AddCrosscuttingApi` does **not** register Serilog or replace the host `ILoggerFactory`; configure Serilog in the host with `UseCrosscuttingLogging()`/`UseSerilog(...)`. `UseCrosscuttingApiEarly()` adds Serilog request logging only when Serilog services (`DiagnosticContext`) are present.
 
 The exception pipeline maps domain-neutral exceptions to stable HTTP problem details:
 
@@ -168,7 +168,7 @@ public sealed class PlaceOrderCommandHandler
 
 With `ConfigurePersistenceLayer<TContext>()` (or any `ITransactionalUnitOfWork` registration), `TransactionalPipelineBehavior` runs after validation and logging, opens a transaction, invokes the handler with the same cancellation token, calls `IUnitOfWork.CompleteAsync`, commits the transaction, and rolls back the transaction plus `IUnitOfWork.RollbackAsync` on exceptions or cancellation. Non-transactional requests pass through unchanged; if a transactional request is sent without an `ITransactionalUnitOfWork`, it fails with a clear `InvalidOperationException`.
 
-- Ordering: `ValidationPipelineBehavior` → `RequestResponseLoggingBehavior` → `TransactionalPipelineBehavior` → handler. Invalid requests never open a transaction.
+- Ordering: `ValidationPipelineBehavior` → `RequestResponseLoggingBehavior` → [`QueryCachingPipelineBehavior` → `CacheInvalidationPipelineBehavior` when `AddApplicationCaching()` is registered] → `TransactionalPipelineBehavior` → handler. Invalid requests never open a transaction, and cache hits skip the transaction.
 - Nested transactional requests join the active transaction: only the outermost transaction commits; inner commits are no-ops. There is no savepoint isolation, so let inner failures propagate when the whole operation must roll back.
 - Cleanup rollback uses `CancellationToken.None` so a canceled request still attempts rollback; the original exception or cancellation is rethrown.
 - The persistence bridge is `ang-Crosscutting.Persistence.Abstractions` (`ITransactionalUnitOfWork` and `IUnitOfWorkTransaction`); the EF Core implementation lives in `Crosscutting.Persistence` and no EF types appear in application-facing contracts.
@@ -176,7 +176,7 @@ With `ConfigurePersistenceLayer<TContext>()` (or any `ITransactionalUnitOfWork` 
 
 #### Query caching
 
-Query caching lives in the optional bridge package `ang-Crosscutting.Application.Caching`, so `ang-Crosscutting.Application` has no dependency on Cache. Register `AddCache` (for `ICacheService`) and call `AddApplicationCaching()` after `AddApplicationCrosscutting(...)` so validation and logging run before cache access:
+Query caching lives in the optional bridge package `ang-Crosscutting.Application.Caching`, so `ang-Crosscutting.Application` has no dependency on Cache. Register `AddCache` (for `ICacheService`) and call `AddApplicationCaching()` **after** `AddApplicationCrosscutting(...)`; the behaviors are inserted between logging and transactional behavior (`Validation → Logging → QueryCaching → CacheInvalidation → Transactional → handler`), and calling `AddApplicationCaching()` first fails with a clear `InvalidOperationException`:
 
 ```csharp
 using Crosscutting.Application.Caching;
@@ -215,7 +215,7 @@ public sealed record UpdateProductCommand(Guid ProductId, string? TenantId)
 }
 ```
 
-After the handler succeeds, `CacheInvalidationPipelineBehavior` calls `ICacheService.RemoveByTagAsync` for each tag (respecting cancellation); a failed handler leaves the cache untouched. Use tenant-scoped tags from `CacheKeys.CreateTag` so invalidation stays isolated per tenant.
+After the handler succeeds (and, for `ITransactionalRequest` commands, after the transaction commits), `CacheInvalidationPipelineBehavior` calls `ICacheService.RemoveByTagAsync` for each tag (respecting cancellation); a failed handler or a failed commit leaves the cache untouched. Cache hits on `ICacheableQuery` requests that also implement `ITransactionalRequest` return before `TransactionalPipelineBehavior`, so they do not open an empty transaction. Use tenant-scoped tags from `CacheKeys.CreateTag` so invalidation stays isolated per tenant.
 
 #### API paging, filtering and response conventions
 
@@ -272,6 +272,8 @@ builder.Services.ConfigurePersistenceLayer<MyDbContext>();   // two-context over
 ```
 
 Resolves a scoped `IUnitOfWork` → `GetRepository<TEntity>()` → `IRepository<TEntity>` with `GetAsync`, `GetPaginatedAsync`, `GetSingle(Async)`, `Add`/`Update`/`Delete` and `FindWithSpecificationPattern(ISpecification<TEntity>)`, plus `QueryableExtensions.ToPagedListAsync(page, pageSize)`.
+
+`ConfigurePersistenceLayer<TContext>()` registers `IUnitOfWork<TContext>` and `ITransactionalUnitOfWork<TContext>` for that context, and the non-generic `IUnitOfWork`/`ITransactionalUnitOfWork` aliases point to it. Multi-context overloads (`ConfigurePersistenceLayer<TContext, TContext1>`, `...<TContext, TContext1, TContext2>`) register each context's typed unit of work once and keep the non-generic aliases pointing deterministically to the first configured context; resolve `IUnitOfWork<TContext1>`/`ITransactionalUnitOfWork<TContext1>` when working with another context. `TransactionalPipelineBehavior` uses the non-generic `ITransactionalUnitOfWork`, so transactional requests are bound to the default (first) context.
 
 > The page number is **1-based**: `ToPagedListAsync` computes `Skip((page - 1) * pageSize)`, so passing `0` would throw.
 
@@ -528,15 +530,34 @@ EF configuration remains supported through `ConfigurationEntityBase<T>` in `ang-
 
 ### 6. Middleware and endpoints
 
+The production pipeline has an early and a late cross-cutting stage. Keep the stages on either side of routing, CORS, authentication, authorization and antiforgery so security headers and correlation IDs wrap every response, idempotency sees the authenticated user, and rate limiting sees the routed endpoint:
+
 ```csharp
-app.UseCrosscuttingApi(settings => { ... });
-// Correlation ID middleware, Serilog request logging, exception handler,
-// optional rate limiter / health checks, and security headers:
-// X-Frame-Options, nosniff, XSS protection, Referrer-Policy, no-store Cache-Control,
-// CSP (report-only) and removal of Server / X-Powered-By headers
+var settings = new GlobalSettings()
+    .SetRateLimit()
+    .SetHealthChecks()
+    .SetIdempotency();
+
+app.UseCrosscuttingApiEarly();
+// correlation ID, Serilog request logging (when Serilog is configured), security headers, exception handler
+// Security headers: X-Frame-Options, nosniff, XSS protection, Referrer-Policy, no-store Cache-Control,
+// CSP (report-only) and removal of Server / X-Powered-By headers.
+
+app.UseRouting();
+app.UseCors();           // CORS must run after routing and before authentication/authorization
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseAntiforgery();    // antiforgery services are registered by AddCrosscuttingApi
+
+app.UseCrosscuttingApiLate(settings);
+// idempotency, rate limiter (after UseRouting for endpoint-specific policies) and /health
 
 app.MapEndpoints();   // maps every registered IEndpoint (optionally into a RouteGroupBuilder)
 ```
+
+- `UseCrosscuttingApi(settings)` remains available for simple apps without CORS/authentication and is equivalent to calling `UseCrosscuttingApiEarly()` followed immediately by `UseCrosscuttingApiLate(settings)`. Use the split overloads whenever you insert `UseRouting`, `UseCors`, `UseAuthentication`, `UseAuthorization` or `UseAntiforgery` between them.
+- Security headers and the correlation ID header are re-applied when the exception handler clears and rewrites the response, and are present on short-circuited responses (idempotency `400`/`409`/`503`/replay, rate limiter `429`, health checks and ProblemDetails errors).
+- `UseCrosscuttingApiEarly()` adds Serilog request logging only when the host configured Serilog (`UseCrosscuttingLogging()`/`UseSerilog(...)`); it never replaces the host `ILoggerFactory`.
 
 `UseCrosscuttingApi` accepts or generates an HTTP correlation ID:
 
@@ -563,7 +584,13 @@ Enable `SetIdempotency()` in both `AddCrosscuttingApi`/`UseCrosscuttingApi` sett
 builder.Services.AddCrosscuttingApi(builder.Configuration, settings => settings.SetIdempotency());
 builder.Services.AddCache(builder.Configuration); // registers IIdempotencyStore
 
-app.UseCrosscuttingApi(settings => settings.SetIdempotency());
+var settings = new GlobalSettings().SetIdempotency();
+app.UseCrosscuttingApiEarly();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseCrosscuttingApiLate(settings); // idempotency runs after authentication so user/tenant claims are available
+app.MapEndpoints();
 ```
 
 The application logging behavior defaults to metadata-only logging. Payload logging remains opt-in:

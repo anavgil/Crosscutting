@@ -4,7 +4,11 @@ filters:
 views:
   - type: table
     name: Decisions
-    order: [file.name, topic, status, timestamp]
+    order:
+      - file.name
+      - topic
+      - status
+      - timestamp
     sort:
       - property: timestamp
         direction: DESC

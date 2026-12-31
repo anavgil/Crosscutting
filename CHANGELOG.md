@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ValueObject` and `StronglyTypedId<TValue>` domain primitives with component-based equality, ordering, conversion and JSON round-trip support.
 - End-to-end correlation IDs in API and application logs, including response/header propagation, Serilog `CorrelationId`, `ProblemDetails.correlationId`, OpenTelemetry trace fallback and opt-in/truncated payload logging.
 - Rich HTTP exception mapping with public domain-neutral exceptions (`NotFoundException`, `ConflictException`, `ForbiddenException`, `UnauthorizedException`) and a shared `ExceptionProblemDetailsMapper` for status, title, type, validation fields, correlation ID and trace ID.
+- Persistence auditing and soft delete: `IAuditableEntity`, `ISoftDeletable`, `ICurrentUserProvider`, `AuditableEntityInterceptor`, `SoftDeleteInterceptor` and `ModelBuilder.ApplySoftDeleteQueryFilters()` registered through `ConfigurePersistenceLayer`.
 
 ## [2.1.0] - 2026-12-30
 

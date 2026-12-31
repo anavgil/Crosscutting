@@ -2,8 +2,12 @@
 type: ftd
 title: Auditing and Soft Delete with EF Interceptors
 description: Adds opt-in audit fields, soft delete and query filters backed by EF Core interceptors.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/audit-soft-delete
+merged: 2026-12-31
+merged_by: Alberto Navarro Gil
 ---
 
 # Auditing and Soft Delete with EF Interceptors
@@ -51,5 +55,4 @@ Provide reusable persistence contracts and interceptors so entities can get cons
 - Relational-provider coverage note: the test project currently uses EF InMemory; query-filter behavior is exercised there, while provider-specific unique-index caveats are documented in README.
 
 ## Next step
-
-Commit and open PR from `feat/audit-soft-delete`.
+Fusionado en main el 2026-12-31 (656bd0b).

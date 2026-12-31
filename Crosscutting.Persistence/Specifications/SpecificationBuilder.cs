@@ -7,8 +7,10 @@ public class SpecificationBuilder<TEntity> where TEntity : class
 {
     public static IQueryable<TEntity> GetQuery(IQueryable<TEntity> inputQuery, ISpecification<TEntity> spec)
     {
-        var query = inputQuery;
+        ArgumentNullException.ThrowIfNull(inputQuery);
+        ArgumentNullException.ThrowIfNull(spec);
 
+        var query = inputQuery;
 
         // modify the IQueryable using the specification's criteria expression
         if (spec.Criteria is not null)
@@ -21,17 +23,37 @@ public class SpecificationBuilder<TEntity> where TEntity : class
                                 (current, include) => current.Include(include));
 
         // Include any string-based include statements
-        query = spec.IncludeStrings.Aggregate(query,
-                                (current, include) => current.Include(include));
+        query = spec.IncludeStrings
+            .Where(include => !string.IsNullOrWhiteSpace(include))
+            .Aggregate(query, (current, include) => current.Include(include));
 
         // Apply ordering if expressions are set
-        if (spec.OrderBy != null)
+        IOrderedQueryable<TEntity>? orderedQuery = null;
+
+        if (spec.OrderBy is not null)
         {
-            query = query.OrderBy(spec.OrderBy);
+            orderedQuery = query.OrderBy(spec.OrderBy);
+            query = orderedQuery;
         }
         else if (spec.OrderByDescending is not null)
         {
-            query = query.OrderByDescending(spec.OrderByDescending);
+            orderedQuery = query.OrderByDescending(spec.OrderByDescending);
+            query = orderedQuery;
+        }
+
+        if (orderedQuery is not null && spec is ISpecificationOrdering<TEntity> ordering)
+        {
+            foreach (var thenBy in ordering.ThenBy)
+            {
+                orderedQuery = orderedQuery.ThenBy(thenBy);
+                query = orderedQuery;
+            }
+
+            foreach (var thenByDescending in ordering.ThenByDescending)
+            {
+                orderedQuery = orderedQuery.ThenByDescending(thenByDescending);
+                query = orderedQuery;
+            }
         }
 
         if (spec.GroupBy is not null)
@@ -42,6 +64,16 @@ public class SpecificationBuilder<TEntity> where TEntity : class
         // Apply paging if enabled
         if (spec.IsPagingEnabled)
         {
+            if (spec.Skip < 0)
+            {
+                throw new InvalidOperationException("Specification Skip must be zero or greater.");
+            }
+
+            if (spec.Take < 1)
+            {
+                throw new InvalidOperationException("Specification Take must be one or greater.");
+            }
+
             query = query.Skip(spec.Skip)
                          .Take(spec.Take);
         }

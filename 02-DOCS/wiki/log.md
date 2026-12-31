@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | Asp.Versioning patch updates
+- Updated Asp.Versioning.Http 10.2.3 → 10.2.4 and Asp.Versioning.Mvc.ApiExplorer 10.2.1 → 10.2.3.
+- Verified build, format and tests; no deliberate pins were changed.
+
 ## [2026-12-31] feature | FluentResults integration
 - Added opt-in typed Result errors, validation behavior support and API ProblemDetails mapping while preserving existing contracts.
 - Added tests and updated README/CHANGELOG/AGENTS/wiki.

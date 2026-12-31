@@ -22,6 +22,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Domain Package](ftd/domain-package.md) | Publishes `ang-Crosscutting.Domain` as a pure domain package and moves `ConfigurationEntityBase<T>` to Persistence. | 2026-12-30 | — |
 | [Formatting Baseline and Git Attributes](ftd/formatting-baseline.md) | Cleans the `dotnet format` baseline, gates format verification in CI and adds `.gitattributes`. | 2026-12-30 | — |
 | [Idempotent Command Handling](ftd/idempotent-commands.md) | Adds opt-in HTTP `Idempotency-Key` handling with a cache-backed result store, tenant/user scoping and safe response replay. | 2026-12-31 | — |
+| [Asp.Versioning Patch Updates](ftd/asp-versioning-patch-updates.md) | Updates Asp.Versioning.Http and Asp.Versioning.Mvc.ApiExplorer to their latest patch-compatible releases. | 2026-12-31 | — |
 | [FluentResults Integration](ftd/fluent-results-integration.md) | Adds opt-in FluentResults validation and typed error/ProblemDetails mapping without changing existing application contracts. | 2026-12-31 | — |
 | [MediatR Validator Scoped Resolution](ftd/mediatr-validator-scoped-resolution.md) | Fixes startup validation of MediatR handlers so scoped dependencies are not resolved or instantiated from the root provider. | 2026-12-31 | — |
 | [DI and Middleware Hardening](ftd/di-middleware-hardening.md) | Fixes DI/middleware ordering: host logging preservation, early/late API pipeline, cache-before-transaction order and per-context units of work. | 2026-12-31 | — |

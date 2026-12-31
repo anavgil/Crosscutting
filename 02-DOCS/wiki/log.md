@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | API conventions for paging, filtering and responses
+- Created: `wiki/ftd/api-conventions.md` and indexed it.
+- Updated: README API conventions with endpoint example and CHANGELOG.
+
 ## [2026-12-31] maintenance | Repository and specification usability
 - Created: `wiki/ftd/repository-specifications.md` and indexed it.
 - Updated: README repository/specification usage and CHANGELOG.

@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Query caching and cache invalidation behaviors are inserted between logging and transactional behavior (`Validation → Logging → QueryCaching → CacheInvalidation → Transactional → handler`), so cache hits skip transactions and invalidation runs only after a successful commit. `AddApplicationCaching()` throws a clear `InvalidOperationException` when called before `AddApplicationCrosscutting(...)`.
 - Multi-context `ConfigurePersistenceLayer` overloads no longer register duplicate non-generic `IUnitOfWork`/`ITransactionalUnitOfWork` descriptors; typed per-context registrations are used and the non-generic aliases deterministically point to the first configured context.
 
+### Changed
+
+- Updated Asp.Versioning packages: `Asp.Versioning.Http` `10.2.3` → `10.2.4` and `Asp.Versioning.Mvc.ApiExplorer` `10.2.1` → `10.2.3`.
+
 ### Added
 
 - Optional backward-compatible FluentResults support: typed application errors in `Crosscutting.Common.Results`, validation failures returned as `Result`/`Result<T>` when those types are used, and `FluentResultsProblemDetailsMapper` for stable HTTP status/ProblemDetails mapping.

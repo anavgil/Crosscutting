@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Crosscutting.Persistence.UoW.Implementation;
 
-public class UnitOfWork<TContext>(TContext context) : IUnitOfWork, ITransactionalUnitOfWork, IDisposable
+public class UnitOfWork<TContext>(TContext context) : IUnitOfWork<TContext>, ITransactionalUnitOfWork<TContext>, IDisposable
     where TContext : DbContext
 {
     private bool disposed = false;

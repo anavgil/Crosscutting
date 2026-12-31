@@ -4,6 +4,7 @@ using Crosscutting.Application.Messaging;
 using Crosscutting.Base.DependencyInjection;
 using Crosscutting.Cache.DependencyInjection;
 using Crosscutting.Cache.Services.Abstraction;
+using Crosscutting.Persistence.Abstractions.UoW;
 using MediatR;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
@@ -178,6 +179,94 @@ public sealed class QueryCachingTests
         StringAssert.Contains(exception.Message, "CacheKey");
     }
 
+    [TestMethod]
+    public void AddApplicationCaching_requires_AddApplicationCrosscutting_first()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddCache(settings => settings.UseRedis = false);
+
+        var exception = Assert.ThrowsExactly<InvalidOperationException>(
+            () => services.AddApplicationCaching());
+
+        StringAssert.Contains(exception.Message, "AddApplicationCrosscutting");
+    }
+
+    [TestMethod]
+    public async Task Cache_invalidation_runs_after_transaction_commit()
+    {
+        var recorder = new TransactionTestRecorder();
+        var unitOfWork = new FakeTransactionalUnitOfWork(recorder);
+        var cache = new OrderRecordingCacheService(recorder);
+        await using var provider = BuildOrderedProvider(cache, unitOfWork);
+        var commandBus = provider.GetRequiredService<ICommandBus>();
+
+        var result = await commandBus.SendAsync(
+            new TransactionalCacheInvalidatingCommand("ok") { Recorder = recorder });
+
+        Assert.AreEqual("ok", result);
+        CollectionAssert.AreEqual(
+            new[] { "begin", "handler", "complete", "commit", "dispose", "invalidate:query:test" },
+            recorder.Events.ToArray());
+    }
+
+    [TestMethod]
+    public async Task Cache_invalidation_is_skipped_when_transaction_commit_fails()
+    {
+        var recorder = new TransactionTestRecorder();
+        var unitOfWork = new FakeTransactionalUnitOfWork(recorder) { ThrowOnCommit = true };
+        var cache = new OrderRecordingCacheService(recorder);
+        await using var provider = BuildOrderedProvider(cache, unitOfWork);
+        var commandBus = provider.GetRequiredService<ICommandBus>();
+
+        var exception = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => commandBus.SendAsync(
+                new TransactionalCacheInvalidatingCommand("fail") { Recorder = recorder }));
+
+        Assert.AreEqual("commit failure", exception.Message);
+        CollectionAssert.AreEqual(
+            new[] { "begin", "handler", "complete", "commit-failed", "tx-rollback", "rollback", "dispose" },
+            recorder.Events.ToArray());
+        Assert.IsFalse(recorder.Events.Any(item => item.StartsWith("invalidate:", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    public async Task Cache_hit_skips_transaction_for_transactional_query()
+    {
+        var recorder = new TransactionTestRecorder();
+        var unitOfWork = new FakeTransactionalUnitOfWork(recorder);
+        var cache = new OrderRecordingCacheService(recorder);
+        await using var provider = BuildOrderedProvider(cache, unitOfWork);
+        var queryBus = provider.GetRequiredService<IQueryBus>();
+        var state = new QueryExecutionState();
+        var query = new TransactionalCacheableQuery("hit") { State = state };
+
+        var first = await queryBus.SendAsync(query);
+        var eventsAfterFirstCall = recorder.Events.Count;
+        var second = await queryBus.SendAsync(query);
+
+        Assert.AreEqual("hit:v1", first);
+        Assert.AreEqual("hit:v1", second);
+        Assert.AreEqual(1, state.Calls);
+        Assert.AreEqual(eventsAfterFirstCall, recorder.Events.Count);
+        CollectionAssert.AreEqual(
+            new[] { "begin", "complete", "commit", "dispose" },
+            recorder.Events.ToArray());
+    }
+
+    private static ServiceProvider BuildOrderedProvider(
+        ICacheService cache,
+        FakeTransactionalUnitOfWork unitOfWork)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(cache);
+        services.AddSingleton<ITransactionalUnitOfWork>(unitOfWork);
+        services.AddApplicationCrosscutting(typeof(QueryCachingTests).Assembly);
+        services.AddApplicationCaching();
+        return services.BuildServiceProvider();
+    }
+
     private static ServiceProvider BuildProvider(ICacheService? cache = null)
     {
         var services = new ServiceCollection();
@@ -323,4 +412,83 @@ public sealed class EmptyKeyCacheableQueryHandler : IRequestHandler<EmptyKeyCach
 {
     public Task<string> Handle(EmptyKeyCacheableQuery request, CancellationToken ct)
         => Task.FromResult("x");
+}
+
+public sealed class OrderRecordingCacheService(TransactionTestRecorder recorder) : ICacheService
+{
+    private readonly Dictionary<string, object?> values = [];
+
+    public async ValueTask<T> GetOrCreateAsync<T>(
+        string key,
+        Func<CancellationToken, ValueTask<T>> factory,
+        HybridCacheEntryOptions? options = null,
+        IEnumerable<string>? tags = null,
+        CancellationToken ct = default)
+    {
+        if (values.TryGetValue(key, out var cached))
+        {
+            return (T)cached!;
+        }
+
+        var value = await factory(ct);
+        values[key] = value;
+        return value;
+    }
+
+    public ValueTask SetAsync<T>(
+        string key,
+        T value,
+        HybridCacheEntryOptions? options = null,
+        IEnumerable<string>? tags = null,
+        CancellationToken ct = default)
+    {
+        values[key] = value;
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask RemoveAsync(string key, CancellationToken ct = default)
+    {
+        values.Remove(key);
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask RemoveByTagAsync(string tag, CancellationToken ct = default)
+    {
+        recorder.Add($"invalidate:{tag}");
+        return ValueTask.CompletedTask;
+    }
+}
+
+public sealed record TransactionalCacheInvalidatingCommand(string Marker)
+    : ICommand<string>, IRequest<string>, ITransactionalRequest, ICacheInvalidatingRequest
+{
+    public IReadOnlyCollection<string> CacheTags { get; init; } = ["query:test"];
+
+    public TransactionTestRecorder? Recorder { get; init; }
+}
+
+public sealed class TransactionalCacheInvalidatingCommandHandler
+    : IRequestHandler<TransactionalCacheInvalidatingCommand, string>
+{
+    public Task<string> Handle(TransactionalCacheInvalidatingCommand request, CancellationToken ct)
+    {
+        request.Recorder?.Add("handler");
+        return Task.FromResult("ok");
+    }
+}
+
+public sealed record TransactionalCacheableQuery(string Marker)
+    : IQuery<string>, IRequest<string>, ICacheableQuery, ITransactionalRequest
+{
+    public string CacheKey => $"query:test:transactional:{Marker}";
+
+    public IReadOnlyCollection<string> CacheTags { get; init; } = ["query:test"];
+
+    public QueryExecutionState State { get; init; } = new();
+}
+
+public sealed class TransactionalCacheableQueryHandler : IRequestHandler<TransactionalCacheableQuery, string>
+{
+    public Task<string> Handle(TransactionalCacheableQuery request, CancellationToken ct)
+        => Task.FromResult(request.State.Execute(request.Marker));
 }

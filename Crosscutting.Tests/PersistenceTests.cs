@@ -83,6 +83,30 @@ public sealed class PersistenceTests
         Assert.AreEqual(nameof(PTestProduct.Id), entityType.FindPrimaryKey()!.Properties.Single().Name);
         Assert.IsTrue(configuration.AppendCalled);
     }
+
+    [TestMethod]
+    public void ConfigurePersistenceLayer_multiple_contexts_resolves_per_context_units_of_work()
+    {
+        var services = new ServiceCollection();
+        services.AddDbContext<PTestContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+        services.AddDbContext<PTestSecondContext>(o => o.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+        services.ConfigurePersistenceLayer<PTestContext, PTestSecondContext>();
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var first = scope.ServiceProvider.GetRequiredService<IUnitOfWork<PTestContext>>();
+        var second = scope.ServiceProvider.GetRequiredService<IUnitOfWork<PTestSecondContext>>();
+        var firstTransactional = scope.ServiceProvider.GetRequiredService<ITransactionalUnitOfWork<PTestContext>>();
+        var secondTransactional = scope.ServiceProvider.GetRequiredService<ITransactionalUnitOfWork<PTestSecondContext>>();
+        var defaultUnitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var defaultTransactional = scope.ServiceProvider.GetRequiredService<ITransactionalUnitOfWork>();
+
+        Assert.AreNotSame((object)first, second);
+        Assert.AreSame((object)first, firstTransactional);
+        Assert.AreSame((object)second, secondTransactional);
+        Assert.AreSame((object)first, defaultUnitOfWork);
+        Assert.AreSame((object)firstTransactional, defaultTransactional);
+    }
 }
 
 public sealed class PTestProductConfiguration : ConfigurationEntityBase<PTestProduct>
@@ -99,6 +123,10 @@ public sealed class PTestProductConfiguration : ConfigurationEntityBase<PTestPro
 public sealed class PTestContext(DbContextOptions<PTestContext> options) : DbContext(options)
 {
     public DbSet<PTestProduct> Products => Set<PTestProduct>();
+}
+
+public sealed class PTestSecondContext(DbContextOptions<PTestSecondContext> options) : DbContext(options)
+{
 }
 
 public sealed class PTestProduct

@@ -164,8 +164,12 @@ public sealed class TransactionalPipelineTests
 
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var transactionalUnitOfWork = scope.ServiceProvider.GetRequiredService<ITransactionalUnitOfWork>();
+        var typedUnitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork<TransactionTestContext>>();
+        var typedTransactionalUnitOfWork = scope.ServiceProvider.GetRequiredService<ITransactionalUnitOfWork<TransactionTestContext>>();
 
         Assert.AreSame(unitOfWork, transactionalUnitOfWork);
+        Assert.AreSame(unitOfWork, typedUnitOfWork);
+        Assert.AreSame(unitOfWork, typedTransactionalUnitOfWork);
     }
 
     private static ServiceProvider BuildProvider(FakeTransactionalUnitOfWork unitOfWork)
@@ -219,6 +223,7 @@ public sealed class FakeTransactionalUnitOfWork(TransactionTestRecorder recorder
     public CancellationToken CommitToken { get; private set; }
     public CancellationToken RollbackToken { get; private set; }
     public CancellationToken TransactionRollbackToken { get; private set; }
+    public bool ThrowOnCommit { get; set; }
 
     public Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
@@ -257,6 +262,12 @@ public sealed class FakeTransactionalUnitOfWork(TransactionTestRecorder recorder
     {
         public Task CommitAsync(CancellationToken cancellationToken = default)
         {
+            if (owner.ThrowOnCommit)
+            {
+                owner.recorder.Add("commit-failed");
+                throw new InvalidOperationException("commit failure");
+            }
+
             owner.CommitToken = cancellationToken;
             owner.recorder.Add("commit");
             return Task.CompletedTask;

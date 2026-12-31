@@ -14,6 +14,30 @@ public sealed class SecurityMiddleware(RequestDelegate next, IOptions<SecurityHe
 
     public async Task InvokeAsync(HttpContext context)
     {
+        ApplyHeaders(context);
+
+        // Re-apply headers if the exception handler clears the response before writing ProblemDetails.
+        context.Response.OnStarting(() =>
+        {
+            ApplyHeaders(context);
+            return Task.CompletedTask;
+        });
+
+        try
+        {
+            await _next(context);
+        }
+        finally
+        {
+            if (!context.Response.HasStarted)
+            {
+                ApplyHeaders(context);
+            }
+        }
+    }
+
+    private void ApplyHeaders(HttpContext context)
+    {
         if (_options.RemoveServerHeaders)
         {
             context.Response.Headers.Remove("Server");
@@ -23,19 +47,29 @@ public sealed class SecurityMiddleware(RequestDelegate next, IOptions<SecurityHe
         }
 
         if (!string.IsNullOrWhiteSpace(_options.FrameOptions))
+        {
             context.Response.Headers["X-Frame-Options"] = new StringValues(_options.FrameOptions);
+        }
 
         if (!string.IsNullOrWhiteSpace(_options.ContentTypeOptions))
+        {
             context.Response.Headers["X-Content-Type-Options"] = new StringValues(_options.ContentTypeOptions);
+        }
 
         if (_options.UseLegacyXssProtection)
-            context.Response.Headers.Append("X-Xss-Protection", "1; mode=block");
+        {
+            context.Response.Headers["X-Xss-Protection"] = "1; mode=block";
+        }
 
         if (!string.IsNullOrWhiteSpace(_options.ReferrerPolicy))
+        {
             context.Response.Headers["Referrer-Policy"] = new StringValues(_options.ReferrerPolicy);
+        }
 
         if (!string.IsNullOrWhiteSpace(_options.CacheControl))
+        {
             context.Response.Headers[HeaderNames.CacheControl] = _options.CacheControl;
+        }
 
         if (_options.UseContentSecurityPolicy && !string.IsNullOrWhiteSpace(_options.ContentSecurityPolicy))
         {
@@ -45,8 +79,6 @@ public sealed class SecurityMiddleware(RequestDelegate next, IOptions<SecurityHe
 
             context.Response.Headers[headerName] = new StringValues(_options.ContentSecurityPolicy);
         }
-
-        await _next(context);
     }
 }
 

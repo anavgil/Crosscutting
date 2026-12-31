@@ -1,4 +1,7 @@
+using System.Reflection;
 using Crosscutting.Common.Exceptions;
+using Crosscutting.Common.Results;
+using FluentResults;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
@@ -22,26 +25,11 @@ internal sealed class ValidationPipelineBehavior<TRequest, TResponse>(
             return await next();
         }
 
-        //if (typeof(TResponse).IsGenericType &&
-        //    typeof(TResponse).GetGenericTypeDefinition() == typeof(IResult<>))
-        //{
-        //    Type resultType = typeof(TResponse).GetGenericArguments()[0];
+        if (TryCreateValidationResult(validationFailures, out var fluentResult))
+        {
+            return fluentResult!;
+        }
 
-        //    MethodInfo failureMethod = typeof(Result<>)
-        //        .MakeGenericType(resultType)
-        //        .GetMethod(nameof(IResult<object>.ValidationFailure));
-
-        //    if (failureMethod is not null)
-        //    {
-        //        return (TResponse)failureMethod.Invoke(
-        //            null,
-        //            [CreateValidationError(validationFailures)]);
-        //    }
-        //}
-        //else if (typeof(TResponse) == typeof(Result))
-        //{
-        //    return (TResponse)(object)Result.Fail(CreateValidationError(validationFailures));
-        //}
 
         //var arr = errors.Select(x => $"{Environment.NewLine} -- {x.PropertyName}: {x.ErrorMessage} Severity: {x.Severity.ToString()}");
         var errorsItemCollection = validationFailures.Select(v => new ValidationErrorExceptionItem
@@ -53,6 +41,48 @@ internal sealed class ValidationPipelineBehavior<TRequest, TResponse>(
 
         //throw new ValidationException(validationFailures);
         throw new CustomValidationException(errorsItemCollection);
+    }
+
+    private bool TryCreateValidationResult(ValidationFailure[] validationFailures, out TResponse? result)
+    {
+        var responseType = typeof(TResponse);
+
+        var errors = validationFailures
+            .GroupBy(failure => failure.PropertyName, StringComparer.Ordinal)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Select(failure => failure.ErrorMessage).Distinct().ToArray(),
+                StringComparer.Ordinal);
+
+        var validationError = new ValidationResultError(
+            "One or more validation errors occurred.",
+            errors);
+
+        if (responseType == typeof(Result))
+        {
+            result = (TResponse)(object)Result.Fail(validationError);
+            return true;
+        }
+
+        if (responseType.IsGenericType &&
+            responseType.GetGenericTypeDefinition() == typeof(Result<>))
+        {
+            var valueType = responseType.GetGenericArguments()[0];
+            var failMethod = typeof(Result)
+                .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .Single(method =>
+                    method.Name == nameof(Result.Fail) &&
+                    method.IsGenericMethodDefinition &&
+                    method.GetParameters().Length == 1 &&
+                    method.GetParameters()[0].ParameterType == typeof(IError));
+
+            var genericFail = failMethod.MakeGenericMethod(valueType);
+            result = (TResponse)genericFail.Invoke(null, [validationError])!;
+            return true;
+        }
+
+        result = default;
+        return false;
     }
 
     private async Task<ValidationFailure[]> ValidateAsync(TRequest request, CancellationToken cancellationToken)

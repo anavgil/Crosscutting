@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Query caching and cache invalidation behaviors are inserted between logging and transactional behavior (`Validation → Logging → QueryCaching → CacheInvalidation → Transactional → handler`), so cache hits skip transactions and invalidation runs only after a successful commit. `AddApplicationCaching()` throws a clear `InvalidOperationException` when called before `AddApplicationCrosscutting(...)`.
 - Multi-context `ConfigurePersistenceLayer` overloads no longer register duplicate non-generic `IUnitOfWork`/`ITransactionalUnitOfWork` descriptors; typed per-context registrations are used and the non-generic aliases deterministically point to the first configured context.
 
+### Added
+
+- Optional backward-compatible FluentResults support: typed application errors in `Crosscutting.Common.Results`, validation failures returned as `Result`/`Result<T>` when those types are used, and `FluentResultsProblemDetailsMapper` for stable HTTP status/ProblemDetails mapping.
+
 ### Fixed
 
 - Startup MediatR contract validation no longer resolves handlers from the root DI provider or instantiates scoped dependencies; command/query and event handlers are validated from `IServiceCollection` descriptors.

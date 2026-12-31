@@ -50,6 +50,7 @@ public static class ExceptionProblemDetailsMapper
         ForbiddenException => StatusCodes.Status403Forbidden,
         NotFoundException => StatusCodes.Status404NotFound,
         ConflictException => StatusCodes.Status409Conflict,
+        ServiceUnavailableException => StatusCodes.Status503ServiceUnavailable,
         ArgumentException => StatusCodes.Status400BadRequest,
         InvalidOperationException => StatusCodes.Status409Conflict,
         _ => StatusCodes.Status500InternalServerError
@@ -62,6 +63,7 @@ public static class ExceptionProblemDetailsMapper
         StatusCodes.Status403Forbidden => "Forbidden",
         StatusCodes.Status404NotFound => "Resource not found",
         StatusCodes.Status409Conflict => "Conflict",
+        StatusCodes.Status503ServiceUnavailable => "Service unavailable",
         _ => "An unexpected error occurred"
     };
 
@@ -72,6 +74,7 @@ public static class ExceptionProblemDetailsMapper
         StatusCodes.Status403Forbidden => "https://tools.ietf.org/html/rfc7231#section-6.5.3",
         StatusCodes.Status404NotFound => "https://tools.ietf.org/html/rfc7231#section-6.5.4",
         StatusCodes.Status409Conflict => "https://tools.ietf.org/html/rfc7231#section-6.5.8",
+        StatusCodes.Status503ServiceUnavailable => "https://tools.ietf.org/html/rfc7231#section-6.6.4",
         _ => "https://tools.ietf.org/html/rfc7231#section-6.6.1"
     };
 

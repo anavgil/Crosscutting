@@ -6,6 +6,7 @@ using System.Threading.RateLimiting;
 using Asp.Versioning;
 using Crosscutting.Api.DependencyInjection;
 using Crosscutting.Api.Endpoints;
+using Crosscutting.Api.Idempotency;
 using Crosscutting.Api.Middlewares;
 using Crosscutting.Api.Options;
 using Crosscutting.Common.Configurations.Global;
@@ -65,9 +66,16 @@ public static class ServiceCollectionExtensions
             .Bind(configuration.GetSection(nameof(CorrelationIdOptions)))
             .ValidateOnStart();
 
+        services
+            .AddOptions<IdempotencyOptions>()
+            .Bind(configuration.GetSection(nameof(IdempotencyOptions)))
+            .ValidateOnStart();
+
         services.AddSingleton<IValidateOptions<CorsOptions>, CorsOptionsValidator>();
         services.AddSingleton<IValidateOptions<SecurityHeadersOptions>, SecurityHeadersOptionsValidator>();
         services.AddSingleton<IValidateOptions<CorrelationIdOptions>, CorrelationIdOptionsValidator>();
+        services.AddSingleton<IValidateOptions<IdempotencyOptions>, IdempotencyOptionsValidator>();
+        services.TryAddSingleton<IIdempotencyScopeProvider, DefaultIdempotencyScopeProvider>();
         services.AddSingleton<IConfigureOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>, CorsPolicyConfigureOptions>();
 
         services.AddAntiforgery(options => { options.SuppressXFrameOptionsHeader = true; })

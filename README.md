@@ -2,7 +2,7 @@
 
 Shared crosscutting concerns for the `ang-*` services, as a set of **.NET 10** class libraries (`net10.0`, migrated from .NET 8 in December 2026):
 
-- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, configurable security headers, explicit CORS origins, antiforgery, rate limiting, health checks (`/health`), API versioning (Asp.Versioning) and OpenTelemetry traces/metrics exported to an OTLP collector.
+- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, configurable security headers, explicit CORS origins, antiforgery, rate limiting, health checks (`/health`), API versioning (Asp.Versioning), idempotent mutating requests (`Idempotency-Key`) and OpenTelemetry traces/metrics exported to an OTLP collector.
 - **Application pipeline** — MediatR with validation, logging and transactional pipeline behaviors, optional query caching (`ang-Crosscutting.Application.Caching`), FluentValidation and Mapster wired through DI.
 - **Persistence** — generic repository, unit of work and specification pattern on top of Entity Framework Core.
 - **Cache** — `ICacheService` over StackExchange.Redis, with an in-memory fallback.
@@ -20,14 +20,14 @@ Published from this repository (package id = `ang-<assembly>`):
 
 | Package | Project | Contents |
 |---|---|---|
-| `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, `CustomValidationException` |
+| `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, exceptions and idempotency contracts |
 | `ang-Crosscutting.Domain` | `Crosscutting.Domain/` | Identity-based entity base and domain primitives (no EF Core dependency) |
 | `ang-Crosscutting.Application` | `Crosscutting.Base/` | MediatR behaviors, FluentValidation, Mapster, API messages/DTOs |
 | `ang-Crosscutting.Application.Caching` | `Crosscutting.Application.Caching/` | Optional query caching and cache invalidation pipeline behaviors |
 | `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, middlewares, endpoints, observability |
 | `ang-Crosscutting.Persistence` | `Crosscutting.Persistence/` | Repository, unit of work, specifications, pagination |
 | `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
-| `ang-Crosscutting.Cache` | `Crosscutting.Cache/` | Hybrid Cache (`GetOrCreateAsync`, Set/Get/Remove, Redis or in-memory L2) |
+| `ang-Crosscutting.Cache` | `Crosscutting.Cache/` | Hybrid Cache (`GetOrCreateAsync`, Set/Get/Remove, Redis or in-memory L2) and cache-backed idempotency store |
 
 `Crosscutting.Tests` is part of the solution but is **not** published to NuGet.
 
@@ -54,7 +54,7 @@ Host.CreateDefaultBuilder()
 ```csharp
 builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
 {
-    settings.SetRateLimit().SetHealthChecks().SetOpenTelemetry().SetApiVersioning();
+    settings.SetRateLimit().SetHealthChecks().SetOpenTelemetry().SetApiVersioning().SetIdempotency();
 });
 ```
 
@@ -64,6 +64,7 @@ builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
 | `SetHealthChecks()` | `/health` JSON response via the HealthChecks UI writer; registers the `api_status` check. EF-backed `/health-ui` storage is not included to keep EF Core 8 out of `Crosscutting.Api`. |
 | `SetOpenTelemetry()` | Traces + metrics exported over OTLP/gRPC (`ObservabilityOptions.CollectorUrl`, default `http://localhost:4317`), with ASP.NET Core and HttpClient instrumentation |
 | `SetApiVersioning()` | Asp.Versioning with URL-segment and `X-Api-Version` header readers, versions reported through the API explorer |
+| `SetIdempotency()` | Enables `IdempotencyMiddleware` in `UseCrosscuttingApi` for mutating requests carrying an `Idempotency-Key` header |
 
 Always registered regardless of flags: antiforgery, `CustomExceptionHandler` + ProblemDetails, Serilog (`AddSerilog`) and routing.
 
@@ -75,6 +76,7 @@ The exception pipeline maps domain-neutral exceptions to stable HTTP problem det
 - `ForbiddenException` → 403.
 - `NotFoundException` → 404.
 - `ConflictException` and `InvalidOperationException` → 409.
+- `ServiceUnavailableException` → 503.
 - Unknown exceptions → 500.
 
 Every mapped problem includes `correlationId` and `traceId` where available. `ExceptionProblemDetailsMapper` is public for consistent custom handlers; it should not expose inner exception messages or stack traces. CORS uses explicit origins from `CorsOptions`; wildcard origins require explicit opt-in.
@@ -443,6 +445,10 @@ Semantics:
 - Disposing the handle is idempotent and releases the lock only when the stored token still matches, so a stale handle cannot delete a lock re-acquired by another owner after lease expiry.
 - Lock acquisition/Redis calls are not held inside the handler's long-running I/O; use the lock to guard the minimal critical section.
 
+#### Idempotency store
+
+`AddCache` also registers `IIdempotencyStore` with the cache-backed `CacheIdempotencyStore`. Each key stores the request fingerprint and, once completed, the response snapshot with the configured TTL. Mutations are serialized with the Redis distributed lock when `UseRedis = true`, or with a process-local lock otherwise. A persistence-backed `IIdempotencyStore` can replace it through DI for multi-instance deployments without Redis.
+
 ### Domain identity
 
 Reusable domain entities can derive from `EntityBase<TKey>` from `ang-Crosscutting.Domain`:
@@ -541,6 +547,24 @@ app.MapEndpoints();   // maps every registered IEndpoint (optionally into a Rout
 - Reuses the active OpenTelemetry trace ID when no valid HTTP header is supplied.
 
 `AddCrosscuttingApi(configuration, settings)` binds `CorrelationIdOptions` from the `CorrelationIdOptions` configuration section and validates it on startup.
+
+#### Idempotent HTTP requests
+
+Enable `SetIdempotency()` in both `AddCrosscuttingApi`/`UseCrosscuttingApi` settings and register a store (`AddCache` provides the cache-backed one; otherwise `IIdempotencyStore` can be registered separately). Mutating requests (`POST`, `PUT`, `PATCH`, `DELETE` by default) that send an `Idempotency-Key` header are protected:
+
+- The first request reserves the key, executes the handler and stores the status code, content type and body snapshot. Responses with status `>= 500` are not stored and release the key so the client can retry.
+- A repeated request with the same key, scope and request fingerprint (method, path, query and body) replays the stored status code, content type and body without running the handler again.
+- Reusing a key with a different payload returns `409 Conflict`; a concurrent duplicate while the first request is still running also returns `409 Conflict`.
+- Keys are scoped by tenant and user claims (`tenant_id`/`tid` and `NameIdentifier`/`sub` by default) through `IIdempotencyScopeProvider`.
+- Missing, empty, duplicate or longer-than-`MaxKeyLength` keys return `400 Bad Request`. Missing or failing storage returns `503 Service Unavailable`.
+- `IdempotencyOptions` binds from configuration and validates `HeaderName`, `MaxKeyLength` (1–1024, default 255), `TimeToLive` (default 24 h) and `MutatingMethods`.
+
+```csharp
+builder.Services.AddCrosscuttingApi(builder.Configuration, settings => settings.SetIdempotency());
+builder.Services.AddCache(builder.Configuration); // registers IIdempotencyStore
+
+app.UseCrosscuttingApi(settings => settings.SetIdempotency());
+```
 
 The application logging behavior defaults to metadata-only logging. Payload logging remains opt-in:
 

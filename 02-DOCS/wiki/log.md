@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2026-12-31] maintenance | R12 outbox and inbox deferred
+- Created: `wiki/ftd/r12-pending-analysis.md` and indexed it.
+- Updated: roadmap R12 status to pending detailed analysis.
+
 ## [2026-12-31] maintenance | Idempotent command handling
 - Created: `wiki/ftd/idempotent-commands.md` and indexed it.
 - Updated: README idempotency usage, AGENTS and CHANGELOG.

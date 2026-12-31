@@ -74,7 +74,7 @@ All 8 `.csproj` files are in `Crosscutting.slnx`: the 7 published packages plus 
 ## Dependency graph
 
 - `Crosscutting.Api` → Common
-- `Crosscutting.Application` (in `Crosscutting.Base/`) → Common
+- `Crosscutting.Application` (in `Crosscutting.Base/`) → Common, Persistence.Abstractions (abstraction-only bridge per D1; no EF Core types)
 - `Crosscutting.Cache` → Common
 - `Crosscutting.Persistence` → `Crosscutting.Persistence.Abstractions`
 - `Crosscutting.Domain` → no project or package references (pure BCL); Common, Persistence.Abstractions → no project references
@@ -89,6 +89,7 @@ Common is the root of everything that has references — keep it dependency-ligh
 - Application code must dispatch through `ICommandBus`, `IQueryBus`, and `IEventBus` from `Crosscutting.Application.Messaging`. Direct dispatch via `IMediator` or `IPublisher` belongs only in `Crosscutting.Base/Messaging/MediatR/`. While MediatR remains the internal engine, concrete commands and queries must also implement `IRequest<TResult>`, and events must also implement `INotification`, as shown in the README.
 - `AddApplicationCrosscutting(...)` validates the configured assembly at hosted-service startup: commands/queries need `IRequest<TResult>` plus exactly one handler; events need `INotification` plus at least one notification handler.
 - The buses propagate cancellation tokens to handlers and pipeline behaviors. `ValidationPipelineBehavior` throws `CustomValidationException`; it does not translate arbitrary handler exceptions. Event collections are published sequentially, not transactionally.
+- `TransactionalPipelineBehavior` runs only for requests implementing `ITransactionalRequest` (registration order: validation → logging → transactional → handler). It uses `ITransactionalUnitOfWork`/`IUnitOfWorkTransaction` from `Persistence.Abstractions`; `UnitOfWork<TContext>` opens EF transactions, nested requests join the active transaction, and rollback on failure/cancellation uses `CancellationToken.None` for cleanup. Domain events still require outbox semantics for reliable post-commit dispatch.
 - Removing or replacing MediatR is a product-level implementation decision: keep `ICommandBus/IQueryBus/IEventBus` as the application-facing API, replace adapters in `Crosscutting.Base/Messaging/MediatR/`, and migrate concrete MediatR contracts/handlers together. Do not leak `IMediator` or `IPublisher` into application call sites.
 - Persistence rule: `IUnitOfWork.Rollback()` reloads tracked Modified/Deleted entities and detaches Added entities; `RollbackAsync(...)` is preferred. `Dispose()` never disposes the injected `DbContext`; DI owns context lifetime. Raw SQL uses only `FormattableString`—string overloads must not return.
 - Persistence auditing/soft delete: contracts (`IAuditableEntity`, `ISoftDeletable`, `ICurrentUserProvider`) live in `Persistence.Abstractions`, interceptors in `Crosscutting.Persistence/Interceptors`, and `ConfigurePersistenceLayer<TContext>` registers both scoped interceptors with `DbContextOptions`. Soft-delete query filters are opt-in via `ModelBuilder.ApplySoftDeleteQueryFilters()`; admin paths use `IgnoreQueryFilters()`. `SoftDeleteInterceptor` must run before `AuditableEntityInterceptor` so soft-deleted rows get update audit stamps.

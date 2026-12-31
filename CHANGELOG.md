@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Repository and specification usability: `ExistsAsync`, `AnyAsync`, `CountAsync`, `GetByIdAsync`, `AddRange` and `RemoveRange` extensions; specification criteria composition (`And`, `Or`, `Not`), optional `ISpecificationOrdering<TEntity>` with `ThenBy`/`ThenByDescending`, and validated paging/include handling in `SpecificationBuilder`.
 - API conventions for paging, filtering and responses: `ApiPagingOptions` with `ApiPagingOptionsValidator`, `ApiPagedRequestValidator`, `PagedResult<T>.Create`, `ApiResponses` factories and whitelist-based `ApiQueryConventions` parsers for standard `sort`/`filter` query parameters.
 - Cache utilities: `CacheKeys`/`CacheKeyBuilder` for tenant-scoped keys and tags, plus `IDistributedLock` with a Redis-backed lease/timeout lock, token-safe idempotent release, cancellation support and explicit `DistributedLockUnavailableException` when Redis is disabled.
+- Transactional pipeline behavior: `ITransactionalRequest` opt-in marker, `TransactionalPipelineBehavior` (begin → handler → `CompleteAsync` → commit; rollback on exceptions/cancellation) and `ITransactionalUnitOfWork`/`IUnitOfWorkTransaction` contracts with EF implementation in `UnitOfWork<TContext>`; Application references Persistence.Abstractions without EF types.
 
 ## [2.1.0] - 2026-12-30
 

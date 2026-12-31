@@ -9,6 +9,7 @@ on:
     paths:
       - Crosscutting.Base/**
       - Croscutting.Common/**
+      - Crosscutting.Persistence.Abstractions/**
     tags: 
       - "v*"
   # pull_request:

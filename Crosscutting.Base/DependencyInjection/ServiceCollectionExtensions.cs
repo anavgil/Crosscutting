@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
             configuration.RegisterServicesFromAssembly(configurationAssembly);
             configuration.AddOpenBehavior(typeof(ValidationPipelineBehavior<,>));
             configuration.AddOpenBehavior(typeof(RequestResponseLoggingBehavior<,>));
+            configuration.AddOpenBehavior(typeof(TransactionalPipelineBehavior<,>));
         });
 
         services.AddValidatorsFromAssembly(configurationAssembly)

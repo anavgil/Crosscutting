@@ -15,6 +15,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [End-to-End Correlation ID](ftd/correlation-id.md) | Propagates a validated correlation identifier across HTTP, Serilog, application logging and ProblemDetails. | 2026-12-30 | — |
 | [Repository and Specification Usability](ftd/repository-specifications.md) | Adds repository extension helpers, specification composition and secondary ordering without breaking 2.x interfaces. | 2026-12-31 | — |
 | [Rich Exception Mapping and ProblemDetails](ftd/rich-exception-mapping.md) | Adds domain-neutral HTTP exceptions and a shared mapper for consistent API ProblemDetails. | 2026-12-30 | — |
+| [Transactional Pipeline Behavior](ftd/transactional-pipeline.md) | Adds opt-in transactional command execution through persistence abstractions and EF unit-of-work transactions. | 2026-12-31 | — |
 | [CI Validation on Pull Requests and Coverage](ftd/ci-pr-validation.md) | Adds read-only PR validation with tests, coverage floor, vulnerability audit and package validation. | 2026-12-30 | — |
 | [Documentation, Metadata and Cleanup](ftd/docs-metadata-cleanup.md) | Adds changelog/security/contributing docs, enriches NuGet metadata, removes empty notification placeholders. | 2026-12-30 | — |
 | [Domain Package](ftd/domain-package.md) | Publishes `ang-Crosscutting.Domain` as a pure domain package and moves `ConfigurationEntityBase<T>` to Persistence. | 2026-12-30 | — |

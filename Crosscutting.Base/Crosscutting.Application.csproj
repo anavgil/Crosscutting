@@ -28,6 +28,10 @@
       <IncludeAssets>all</IncludeAssets>
       <CopyLocalSatelliteAssemblies>True</CopyLocalSatelliteAssemblies>
     </ProjectReference>
+    <ProjectReference Include="..\Crosscutting.Persistence.Abstractions\Crosscutting.Persistence.Abstractions.csproj">
+      <IncludeAssets>all</IncludeAssets>
+      <CopyLocalSatelliteAssemblies>True</CopyLocalSatelliteAssemblies>
+    </ProjectReference>
   </ItemGroup>
 
 </Project>

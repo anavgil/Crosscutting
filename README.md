@@ -90,7 +90,7 @@ Every mapped problem includes `correlationId` and `traceId` where available. `Ex
 builder.Services.AddApplicationCrosscutting(typeof(SomeCommand).Assembly);
 ```
 
-Registers MediatR internally from the given assembly plus two open pipeline behaviors — `ValidationPipelineBehavior` (runs every `IValidator<TRequest>` and throws `CustomValidationException` on failure) and `RequestResponseLoggingBehavior` — then FluentValidation validators and Mapster mappings from the same assembly.
+Registers MediatR internally from the given assembly plus three open pipeline behaviors — `ValidationPipelineBehavior` (runs every `IValidator<TRequest>` and throws `CustomValidationException` on failure), `RequestResponseLoggingBehavior` and `TransactionalPipelineBehavior` (opt-in via `ITransactionalRequest`) — then FluentValidation validators and Mapster mappings from the same assembly.
 
 It also registers application-facing buses: `ICommandBus`, `IQueryBus`, and `IEventBus`. Your application code should depend on these interfaces; MediatR implementations remain encapsulated in `Crosscutting.Application.Messaging.MediatR`.
 
@@ -144,6 +144,32 @@ await eventBus.PublishAsync(new OrderCreatedEvent(id), ct);
 - Validation failures throw `CustomValidationException` through `ValidationPipelineBehavior`; other handler exceptions are not translated automatically.
 - MediatR is currently an internal implementation detail. Replacing it does not require changing command/query/event call sites, but concrete adapters and handlers must be migrated together.
 - `IEventBus.PublishAsync(IEnumerable<IEvent>, ...)` publishes events sequentially; it does not imply an atomic transaction.
+
+#### Transactions in the pipeline
+
+Commands opt into an explicit transaction by implementing `ITransactionalRequest` alongside `ICommand<TResult>` and `IRequest<TResult>`:
+
+```csharp
+using Crosscutting.Application.Messaging;
+
+public sealed record PlaceOrderCommand(Guid OrderId)
+    : ICommand<Guid>, IRequest<Guid>, ITransactionalRequest;
+
+public sealed class PlaceOrderCommandHandler
+    : IRequestHandler<PlaceOrderCommand, Guid>
+{
+    public Task<Guid> Handle(PlaceOrderCommand request, CancellationToken ct)
+        => Task.FromResult(request.OrderId);
+}
+```
+
+With `ConfigurePersistenceLayer<TContext>()` (or any `ITransactionalUnitOfWork` registration), `TransactionalPipelineBehavior` runs after validation and logging, opens a transaction, invokes the handler with the same cancellation token, calls `IUnitOfWork.CompleteAsync`, commits the transaction, and rolls back the transaction plus `IUnitOfWork.RollbackAsync` on exceptions or cancellation. Non-transactional requests pass through unchanged; if a transactional request is sent without an `ITransactionalUnitOfWork`, it fails with a clear `InvalidOperationException`.
+
+- Ordering: `ValidationPipelineBehavior` → `RequestResponseLoggingBehavior` → `TransactionalPipelineBehavior` → handler. Invalid requests never open a transaction.
+- Nested transactional requests join the active transaction: only the outermost transaction commits; inner commits are no-ops. There is no savepoint isolation, so let inner failures propagate when the whole operation must roll back.
+- Cleanup rollback uses `CancellationToken.None` so a canceled request still attempts rollback; the original exception or cancellation is rethrown.
+- The persistence bridge is `ang-Crosscutting.Persistence.Abstractions` (`ITransactionalUnitOfWork` and `IUnitOfWorkTransaction`); the EF Core implementation lives in `Crosscutting.Persistence` and no EF types appear in application-facing contracts.
+- Domain events raised during a handler still need outbox semantics to guarantee reliable dispatch after commit; publishing them before commit can lose events or emit events for rolled-back changes.
 
 #### API paging, filtering and response conventions
 

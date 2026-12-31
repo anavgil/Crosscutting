@@ -21,6 +21,8 @@ namespace Crosscutting.Persistence.DependencyInjection
             services.TryAddScoped<AuditableEntityInterceptor>();
 
             services.AddScoped<IUnitOfWork, UnitOfWork<TContext>>();
+            services.AddScoped<ITransactionalUnitOfWork>(serviceProvider =>
+                (ITransactionalUnitOfWork)serviceProvider.GetRequiredService<IUnitOfWork>());
 
             services.AddDbContext<TContext>((serviceProvider, options) =>
             {

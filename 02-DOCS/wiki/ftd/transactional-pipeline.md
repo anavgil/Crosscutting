@@ -2,8 +2,12 @@
 type: ftd
 title: Transactional Pipeline Behavior
 description: Adds opt-in transactional command execution through a persistence abstraction and EF unit-of-work implementation.
-status: completed
+status: done
 lane: ftd
+author: Alberto Navarro Gil
+branch: feat/transactional-pipeline
+merged: 2026-12-31
+merged_by: Alberto Navarro Gil
 ---
 
 # Transactional Pipeline Behavior
@@ -56,5 +60,4 @@ Let commands opt into explicit transaction management without leaking EF Core ty
 - Pack of all 7 packages passed package validation against baseline `2.1.0`; Application package now declares `ang-Crosscutting.Persistence.Abstractions` dependency.
 
 ## Next step
-
-Commit and open PR from `feat/transactional-pipeline`.
+Fusionado en main el 2026-12-31 (441c67e).

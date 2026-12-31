@@ -44,7 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventBus, MediatREventBus>();
 
         services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(
-            serviceProvider => new MediatRMessageContractValidator(configurationAssembly, serviceProvider));
+            serviceProvider => new MediatRMessageContractValidator(configurationAssembly, services));
 
         return services;
     }

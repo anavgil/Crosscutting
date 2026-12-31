@@ -99,6 +99,29 @@ It also registers application-facing buses: `ICommandBus`, `IQueryBus`, and `IEv
 
 Concrete commands, queries and events must implement their crosscutting abstraction and, while MediatR remains the internal engine, also implement the corresponding MediatR contract:
 
+#### Optional FluentResults support
+
+FluentResults remains opt-in and backward-compatible. Handlers may return `FluentResults.Result` or `FluentResults.Result<T>` while application-facing `ICommandBus`/`IQueryBus` contracts keep their existing generic result shape. The validation pipeline recognizes `Result`/`Result<T>` responses and returns a `ValidationResultError` instead of throwing `CustomValidationException`; handlers that return ordinary values keep the existing exception behavior.
+
+Typed errors live in `Crosscutting.Common.Results`:
+
+```csharp
+using Crosscutting.Common.Results;
+using FluentResults;
+
+public sealed record GetProductQuery(Guid Id)
+    : IQuery<Result<ProductDto>>, IRequest<Result<ProductDto>>;
+
+public sealed class GetProductHandler : IRequestHandler<GetProductQuery, Result<ProductDto>>
+{
+    public Task<Result<ProductDto>> Handle(GetProductQuery request, CancellationToken ct)
+        => Task.FromResult(Result.Fail<ProductDto>(
+            ResultErrorFactory.NotFound("Product was not found.")));
+}
+```
+
+`Crosscutting.Api.Middlewares.FluentResultsProblemDetailsMapper` converts successful and failed results to HTTP status and `ProblemDetails`; typed status mapping covers validation `400`, unauthorized `401`, forbidden `403`, not found `404`, conflict `409` and unavailable `503`. This mapping is opt-in and does not replace `ExceptionProblemDetailsMapper`.
+
 ```csharp
 // Command
 public sealed record CreateOrderCommand(Guid CustomerId)

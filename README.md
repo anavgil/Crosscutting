@@ -145,6 +145,53 @@ await eventBus.PublishAsync(new OrderCreatedEvent(id), ct);
 - MediatR is currently an internal implementation detail. Replacing it does not require changing command/query/event call sites, but concrete adapters and handlers must be migrated together.
 - `IEventBus.PublishAsync(IEnumerable<IEvent>, ...)` publishes events sequentially; it does not imply an atomic transaction.
 
+#### API paging, filtering and response conventions
+
+`Crosscutting.Application` provides small helpers built on `PagedResult`, `ApiPagedRequest` and `ApiResponseBase`:
+
+- `ApiPagingOptions` defaults to 20 items per page with a maximum of 100. `ApiPagingOptionsValidator` rejects invalid option values, and `ApiPagedRequestValidator` rejects `Index < 1` and `PageSize` outside `1..MaxPageSize`.
+- `PagedResult<T>.Create(items, pageNumber, pageSize, totalCount)` builds page metadata (`TotalPages`, `IsFirstPage`, `IsLastPage`, `Count`) and rejects invalid arguments.
+- `ApiResponses` creates consistent envelopes: `Success`, `Failure`, `SuccessScalar`, `FailureScalar`, `Paged`, `FromPaged` and `FailurePaged`.
+- `ApiQueryConventions` defines standard query names (`index`, `pageSize`, `sort`, `filter`) and whitelist-based parsers for `sort=name,-price` and `filter=category:fruit`. Unknown or malformed fields throw `ArgumentException`, which the API exception mapper turns into a 400 response.
+
+Complete minimal API endpoint example:
+
+```csharp
+app.MapGet("/products", async (
+    int? index,
+    int? pageSize,
+    string? sort,
+    string? filter,
+    IQueryBus queryBus,
+    IOptions<ApiPagingOptions> pagingOptions,
+    CancellationToken ct) =>
+{
+    var options = pagingOptions.Value;
+    var paging = new ApiPagedRequest(
+        index ?? 1,
+        pageSize ?? options.DefaultPageSize);
+
+    var validation = await new ApiPagedRequestValidator(options).ValidateAsync(paging, ct);
+    if (!validation.IsValid)
+    {
+        return Results.BadRequest(ApiResponses.FailurePaged<ProductDto>(
+            validation.Errors
+                .Select(error => new ApiError(error.PropertyName, error.ErrorMessage))
+                .ToArray()));
+    }
+
+    var sortFields = ApiQueryConventions.ParseSort(sort, ["name", "price"]);
+    var filters = ApiQueryConventions.ParseFilter(filter, ["category"]);
+    var paged = await queryBus.SendAsync(
+        new SearchProductsQuery(paging.Index, paging.PageSize, sortFields, filters),
+        ct);
+
+    return Results.Ok(ApiResponses.FromPaged(paged));
+});
+```
+
+`SearchProductsQuery`, `ProductDto` and the handler are application-owned types; `SearchProductsQuery` implements `IQuery<PagedResult<ProductDto>>` and the handler composes paging, whitelisted `sort`/`filter` fields and `IPagedResult<ProductDto>`. The endpoint only maps the request, validates paging and returns the standard envelope.
+
 ### 4. Persistence — `ConfigurePersistenceLayer`
 
 ```csharp

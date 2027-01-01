@@ -6,7 +6,7 @@
     <Description>Optional query caching pipeline behavior bridging Application and Cache</Description>
     <PackageTags>crosscutting;cache;mediatr;application</PackageTags>
     <!-- No NuGet baseline exists before the first publish; re-enable after publishing. -->
-    <EnablePackageValidation>false</EnablePackageValidation>
+    <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 
   <ItemGroup>

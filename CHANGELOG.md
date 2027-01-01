@@ -38,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Optional backward-compatible FluentResults support: typed application errors in `Crosscutting.Common.Results`, validation failures returned as `Result`/`Result<T>` when those types are used, and `FluentResultsProblemDetailsMapper` for stable HTTP status/ProblemDetails mapping.
 
+### Changed
+
+- Re-enabled NuGet package validation and package validation for `ang-Crosscutting.Application.Caching`, now that 3.0.0 exists. and bumped `PackageValidationBaselineVersion` from `2.1.0` to `3.0.0` after the major namespace release.
+
 ### Fixed
 
 - Startup MediatR contract validation no longer resolves handlers from the root DI provider or instantiates scoped dependencies; command/query and event handlers are validated from `IServiceCollection` descriptors.

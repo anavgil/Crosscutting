@@ -1,4 +1,4 @@
-using Croscutting.Common.Configurations.Redis;
+using Crosscutting.Common.Configurations.Redis;
 using Microsoft.Extensions.Options;
 
 namespace Crosscutting.Cache.Options;

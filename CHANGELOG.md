@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated Asp.Versioning packages: `Asp.Versioning.Http` `10.2.3` → `10.2.4` and `Asp.Versioning.Mvc.ApiExplorer` `10.2.1` → `10.2.3`.
+- Removed the misspelled `Croscutting.Common.Configurations.Redis` namespace and moved `RedisSettingsBinder`, `RedisOptionsSettingsSetup` and Redis Cache overload bindings to `Crosscutting.Common.Configurations.Redis`. This is a deliberate source and binary breaking namespace change.
 
 ### Added
 

@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-01] maintenance | Redis namespace correction
+- Removed the misspelled Redis namespace and moved RedisSettingsBinder/setup to Crosscutting.Common.Configurations.Redis.
+- Verified build, format and tests; package compatibility is intentionally broken.
+
 ## [2026-12-31] maintenance | Asp.Versioning patch updates
 - Updated Asp.Versioning.Http 10.2.3 → 10.2.4 and Asp.Versioning.Mvc.ApiExplorer 10.2.1 → 10.2.3.
 - Verified build, format and tests; no deliberate pins were changed.

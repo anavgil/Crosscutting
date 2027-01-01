@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-01] docs | Sync after 3.0.0
+- Updated README, AGENTS, CHANGELOG and roadmap for the 3.0.0 Redis namespace release and restored package validation.
+- Created: `wiki/ftd/docs-sync-3.0.md` and indexed it.
+
 ## [2027-01-01] maintenance | Enable package validation at 3.0.0
 - Re-enabled package validation globally and for Application.Caching.
 - Set PackageValidationBaselineVersion to 3.0.0 and verified all 8 packages.

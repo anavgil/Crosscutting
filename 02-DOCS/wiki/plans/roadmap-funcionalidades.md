@@ -1,9 +1,9 @@
 ---
 type: plan
 title: Crosscutting Feature Roadmap
-description: Phased plan for domain, API, persistence, application, cache and integration capabilities after release 2.1.0.
+description: Phased plan for domain, API, persistence, application, cache and integration capabilities, updated after release 3.0.0.
 status: proposed
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Crosscutting Feature Roadmap
@@ -11,7 +11,9 @@ updated: 2026-12-31
 ## Purpose
 
 Capture the post-2.1.0 feature ideas in one prioritised plan, with package
-ownership, dependencies, compatibility notes and proposed releases.
+ownership, dependencies, compatibility notes and proposed releases. R1–R11
+were delivered across releases 2.1.1, 2.1.2, 2.1.4 and 3.0.0; R12 remains
+pending detailed analysis.
 
 This is a planning document. Each initiative becomes its own FTD and pull
 request when work starts; nothing here changes the current public API by
@@ -20,20 +22,24 @@ itself.
 ## Baseline
 
 - Published packages: `ang-Crosscutting.Common`, `Domain`, `Application`,
-  `Api`, `Cache`, `Persistence` and `Persistence.Abstractions` at `2.1.0`.
+  `Application.Caching`, `Api`, `Cache`, `Persistence` and
+  `Persistence.Abstractions` at `3.0.0`.
 - `Crosscutting.Domain` is pure BCL: no project or package references.
-- `Application` currently references only `Common`; `Cache` references only
-  `Common`; `Persistence` references `Persistence.Abstractions`; `Api`
-  references `Common`.
-- Existing capabilities to build on: identity-based `EntityBase<TKey>`,
-  validation and logging MediatR behaviors, `ICommandBus`/`IQueryBus`/`IEventBus`,
-  Hybrid Cache with tags and stampede protection, EF repository/unit of work
-  with safe rollback, ProblemDetails exception handler, API versioning
-  (`UseApiVersioning`), security headers, rate limiting, health checks and
-  OpenTelemetry.
-- NuGet baseline is `2.1.0`; package validation and format/build gates are
-  mandatory. New packages need their own release workflow, NuGet Trusted
-  Publishing policy and first-publish validation handling, as done for Domain.
+- `Application` references `Common` and `Persistence.Abstractions`;
+  `Application.Caching` references `Application` and `Cache`; `Cache`
+  references `Common`; `Persistence` references `Persistence.Abstractions`;
+  `Api` references `Common`.
+- Existing capabilities to build on: domain primitives and events,
+  validation/logging/transactional/query-caching MediatR behaviors,
+  `ICommandBus`/`IQueryBus`/`IEventBus`, FluentResults support, Hybrid Cache
+  with tags and stampede protection, tenant-scoped keys and distributed lock,
+  idempotent HTTP handling, EF repository/unit of work with safe rollback,
+  auditing/soft delete, ProblemDetails exception handling, API versioning,
+  security headers, rate limiting, health checks and OpenTelemetry.
+- NuGet baseline is `3.0.0`; package validation is enabled for all eight
+  published packages and format/build gates are mandatory. New packages need
+  their own release workflow, NuGet Trusted Publishing policy and first-publish
+  validation handling, as done for Domain and Application.Caching.
 
 ## Decision gates
 
@@ -158,7 +164,7 @@ filters and audit values; provider behaviour checked with relational tests.
   multiple ordering clauses (`ThenBy`) and safer include/paging handling.
 
 **Acceptance:** extension/interface compatibility checked against package
-baseline `2.1.0`; specification tests cover composed filters and ordering.
+the package baseline at the time of delivery (`2.1.0`); specification tests cover composed filters and ordering.
 
 ### R7 — API conventions for paging, filtering and responses
 

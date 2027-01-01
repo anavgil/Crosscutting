@@ -1,7 +1,7 @@
 ---
 type: ftd
 title: Redis Namespace Correction
-description: Adds the correctly named Redis settings binder while preserving the existing public typo namespace.
+description: Removes the misspelled Redis namespace in a deliberate breaking API cleanup.
 status: done
 lane: ftd
 author: Alberto Navarro Gil
@@ -12,31 +12,32 @@ branch: maintenance/namespace-redis-correction
 
 ## Intent
 
-Expose a correctly namespaced Redis settings binder without breaking package compatibility or existing consumers.
+Expose only `Crosscutting.Common.Configurations.Redis` for Redis settings and remove the public misspelled `Croscutting.Common.Configurations.Redis` namespace.
 
 ## Scope
 
-- Keep `Croscutting.Common.Configurations.Redis.RedisSettingsBinder` as the baseline-compatible implementation and options type.
-- Add `Crosscutting.Common.Configurations.Redis.RedisSettingsBinder` as an additive alias derived from the legacy type.
-- Keep `RedisOptionsSettingsSetup` bound to the legacy options type so package baseline compatibility is preserved.
-- Run build, format, tests and package API compatibility validation.
+- Move `RedisSettingsBinder` to `Crosscutting.Common.Configurations.Redis`.
+- Move `RedisOptionsSettingsSetup` to `Crosscutting.Common.Configurations.Redis`.
+- Update Cache DI and Redis validator imports.
+- Update Cache tests.
+- Update CHANGELOG and wiki.
 
 ## Non-goals
 
-- No removal or rename of the baseline Redis public API.
-- No changes to Redis runtime behavior or Cache overload signatures.
-- No breaking package validation changes.
+- No compatibility alias or dual namespace.
+- No attempt to preserve NuGet baseline package compatibility.
+- No Redis runtime behavior changes beyond namespace/signature migration.
 
 ## Checklist
 
-- [x] Existing Redis namespace and setup signatures preserved.
-- [x] Correctly namespaced RedisSettingsBinder added additively.
+- [x] Legacy namespace removed from source.
+- [x] Redis settings and setup use the correct namespace.
+- [x] Cache and tests use the correct namespace.
 - [x] Build, format and tests pass.
-- [x] NuGet package API compatibility validation passes.
 
 ## Evidence
 
-- Existing type `Croscutting.Common.Configurations.Redis.RedisSettingsBinder` remains the implementation used by DI/options and Cache.
-- New type `Crosscutting.Common.Configurations.Redis.RedisSettingsBinder` derives from the legacy type for adoption without an API break.
-- `RedisOptionsSettingsSetup` is explicitly bound to the legacy type to preserve baseline package API.
-- Release build and 138-test suite pass; 2 Redis container tests are skipped locally.
+- No source reference remains for `Croscutting.Common.Configurations.Redis`.
+- Release build 0 warnings/0 errors.
+- Format verification passes.
+- Tests: 138 passed, 2 Redis container tests skipped locally.

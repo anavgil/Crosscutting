@@ -61,7 +61,7 @@ builder.Services.AddCrosscuttingApi(builder.Configuration, settings =>
 | `GlobalSettings` flag | What it adds |
 |---|---|
 | `SetRateLimit()` | Fixed-window rate limiter (4 requests / 12 s, queue of 2) and `429` responses with `Retry-After` |
-| `SetHealthChecks()` | `/health` JSON response via the HealthChecks UI writer; registers the `api_status` check. EF-backed `/health-ui` storage is not included to keep EF Core 8 out of `Crosscutting.Api`. |
+| `SetHealthChecks()` | `/health` JSON response via the HealthChecks UI writer; registers the `api_status` check. EF-backed `/health-ui` storage is not included to avoid pulling EF Core into `Crosscutting.Api`. |
 | `SetOpenTelemetry()` | Traces + metrics exported over OTLP/gRPC (`ObservabilityOptions.CollectorUrl`, default `http://localhost:4317`), with ASP.NET Core and HttpClient instrumentation |
 | `SetApiVersioning()` | Asp.Versioning with URL-segment and `X-Api-Version` header readers, versions reported through the API explorer |
 | `SetIdempotency()` | Enables `IdempotencyMiddleware` in `UseCrosscuttingApi` for mutating requests carrying an `Idempotency-Key` header |
@@ -318,7 +318,7 @@ For raw SQL, use `GetSQLQueryResult<T>(FormattableString)` so values are paramet
 
 #### Repository helpers and specifications
 
-Repository convenience operations are extension methods so `IRepository<TEntity>` remains compatible for 2.x:
+Repository convenience operations are extension methods so `IRepository<TEntity>` remains compatible for 3.x:
 
 ```csharp
 var exists = await repository.ExistsAsync(product => product.Sku == sku, ct);
@@ -403,7 +403,7 @@ builder.Services.AddCache(settings =>
 });
 ```
 
-When `UseRedis=true`, `RedisConnectionString` is required and startup/options validation fails clearly if it is missing. The old `IOptions<RedisSettingsBinder>` overload has been removed.
+When `UseRedis=true`, `RedisConnectionString` is required and startup/options validation fails clearly if it is missing. The old `IOptions<RedisSettingsBinder>` overload has been removed. `RedisSettingsBinder` and `RedisOptionsSettingsSetup` live in `Crosscutting.Common.Configurations.Redis`; the misspelled `Croscutting.Common.Configurations.Redis` namespace was removed in 3.0.0.
 
 Provides `ICacheService` using **Hybrid Cache** (`GetOrCreateAsync`, `SetAsync`, `RemoveAsync`, `RemoveByTagAsync`) with stampede protection, a local memory tier and an optional Redis distributed tier. With `UseRedis = false` (the default) it falls back to an in-memory distributed cache.
 
@@ -654,6 +654,7 @@ dotnet build Crosscutting.slnx -c Release   # required before publishing
 The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.
 
 - `ci.yml` validates pull requests with Release build, `dotnet format --verify-no-changes`, tests plus coverage report, vulnerable-package audit, and package validation.
+- Package validation compares against the published NuGet baseline `3.0.0` for all eight published packages, including `ang-Crosscutting.Application.Caching`.
 - Eight GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.
 

@@ -21,7 +21,7 @@
 
 - Shared project/package properties live in root `Directory.Build.props`; `LICENSE`/`README.md` pack items for packable projects live in `Directory.Build.targets`. Do not duplicate `TargetFramework`/`Nullable`/`ImplicitUsings`/repository metadata in `.csproj`.
 - `TreatWarningsAsErrors=true` is global; keep the solution at 0 warnings and 0 errors.
-- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=2.1.0`. Bump the baseline after publishing a new release once that version exists on NuGet. `Crosscutting.Domain` uses the same baseline as the other packages now that `ang-Crosscutting.Domain` is available on NuGet. `Crosscutting.Application.Caching` disables package validation until its first NuGet publish (no baseline exists yet); after the first publish, re-enable it and keep the shared baseline.
+- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=3.0.0`. Bump the baseline after publishing a new release once that version exists on NuGet. All eight published packages — including `Crosscutting.Domain` and `Crosscutting.Application.Caching` — use the shared baseline with validation enabled; do not add a compatibility suppression file.
 - Release workflows compute `Version` before build and pass the same `-p:Version=...` to both build and pack (`--no-build`), so the assembly version inside the `.nupkg` matches the package version. Do not override only `PackageVersion` at pack time.
 - `Crosscutting.Tests` must stay `IsPackable=false`; `Crosscutting.Domain` and `Crosscutting.Application.Caching` are published packages.
 
@@ -65,6 +65,7 @@ Directory name, `.csproj` name, assembly name, and namespaces disagree in two pl
 | `Crosscutting.Base/` | `Crosscutting.Application.csproj` | `Crosscutting.Application` | mixed `Crosscutting.Base.*` **and** `Crosscutting.Application.*` |
 
 - Common is referenced as `..\Croscutting.Common\Crosscutting.Common.csproj` from `Crosscutting.Api`, `Crosscutting.Base`, `Crosscutting.Cache`.
+- Redis settings live in `Crosscutting.Common.Configurations.Redis`; the misspelled `Croscutting.Common.Configurations.Redis` namespace was removed in 3.0.0 and must not be reintroduced.
 - New files under `Crosscutting.Base/` have no single root namespace — copy the convention from sibling files.
 
 ## Solution membership

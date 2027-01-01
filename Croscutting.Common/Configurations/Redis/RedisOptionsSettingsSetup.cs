@@ -1,4 +1,3 @@
-using Crosscutting.Common.Configurations.Redis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 

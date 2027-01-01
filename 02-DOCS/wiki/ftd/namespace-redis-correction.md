@@ -24,8 +24,9 @@ Expose only `Crosscutting.Common.Configurations.Redis` for Redis settings and re
 
 ## Non-goals
 
+- Package validation is temporarily disabled for the intentional 3.0.0 breaking namespace cleanup.
 - No compatibility alias or dual namespace.
-- No attempt to preserve NuGet baseline package compatibility.
+- Baseline package validation will be restored after 3.0.0 is published and PackageValidationBaselineVersion is bumped.
 - No Redis runtime behavior changes beyond namespace/signature migration.
 
 ## Checklist

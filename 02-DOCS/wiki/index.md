@@ -6,6 +6,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 
 | Article | Summary | Updated | Score |
 |---------|---------|---------|-------|
+| [Documentation Sync after 3.0.0](ftd/docs-sync-3.0.md) | Aligns README, AGENTS, CHANGELOG and roadmap with the 3.0.0 release and restored package validation. | 2027-01-01 | — |
 | [Aggregate Root and Domain Events](ftd/aggregate-root-domain-events.md) | Adds `AggregateRoot<TKey>` and `IDomainEvent` to `ang-Crosscutting.Domain`. | 2026-12-30 | — |
 | [API Conventions for Paging, Filtering and Responses](ftd/api-conventions.md) | Adds paging validation, query parsing and response envelope conventions on existing Application types. | 2026-12-31 | — |
 | [Auditing and Soft Delete with EF Interceptors](ftd/audit-soft-delete.md) | Adds audit fields, soft delete and opt-in query filters backed by EF Core interceptors. | 2026-12-31 | — |

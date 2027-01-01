@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Re-enabled NuGet package validation for all published packages, including `ang-Crosscutting.Application.Caching`, and bumped `PackageValidationBaselineVersion` from `2.1.0` to `3.0.0` after publishing 3.0.0.
+
+## [3.0.0] - 2027-01-01
+
+### Changed
+
+- Removed the misspelled `Croscutting.Common.Configurations.Redis` namespace and moved `RedisSettingsBinder`, `RedisOptionsSettingsSetup` and Redis Cache overload bindings to `Crosscutting.Common.Configurations.Redis`. This is a deliberate source and binary breaking namespace change.
+
+## [2.1.4] - 2026-12-31
+
+### Added
+
+- Optional backward-compatible FluentResults support: typed application errors in `Crosscutting.Common.Results`, validation failures returned as `Result`/`Result<T>` when those types are used, and `FluentResultsProblemDetailsMapper` for stable HTTP status/ProblemDetails mapping.
+
+### Changed
+
+- Updated Asp.Versioning packages: `Asp.Versioning.Http` `10.2.3` → `10.2.4` and `Asp.Versioning.Mvc.ApiExplorer` `10.2.1` → `10.2.3`.
+
+## [2.1.2] - 2026-12-31
+
+### Fixed
+
+- Startup MediatR contract validation no longer resolves handlers from the root DI provider or instantiates scoped dependencies; command/query and event handlers are validated from `IServiceCollection` descriptors.
+
+## [2.1.1] - 2026-12-31
+
 ### Added
 
 - `AggregateRoot<TKey>` and `IDomainEvent` in `ang-Crosscutting.Domain` for aggregates that raise and collect domain events.
@@ -29,22 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Query caching and cache invalidation behaviors are inserted between logging and transactional behavior (`Validation → Logging → QueryCaching → CacheInvalidation → Transactional → handler`), so cache hits skip transactions and invalidation runs only after a successful commit. `AddApplicationCaching()` throws a clear `InvalidOperationException` when called before `AddApplicationCrosscutting(...)`.
 - Multi-context `ConfigurePersistenceLayer` overloads no longer register duplicate non-generic `IUnitOfWork`/`ITransactionalUnitOfWork` descriptors; typed per-context registrations are used and the non-generic aliases deterministically point to the first configured context.
 
-### Changed
-
-- Updated Asp.Versioning packages: `Asp.Versioning.Http` `10.2.3` → `10.2.4` and `Asp.Versioning.Mvc.ApiExplorer` `10.2.1` → `10.2.3`.
-- Removed the misspelled `Croscutting.Common.Configurations.Redis` namespace and moved `RedisSettingsBinder`, `RedisOptionsSettingsSetup` and Redis Cache overload bindings to `Crosscutting.Common.Configurations.Redis`. This is a deliberate source and binary breaking namespace change.
-
-### Added
-
-- Optional backward-compatible FluentResults support: typed application errors in `Crosscutting.Common.Results`, validation failures returned as `Result`/`Result<T>` when those types are used, and `FluentResultsProblemDetailsMapper` for stable HTTP status/ProblemDetails mapping.
-
-### Changed
-
-- Re-enabled NuGet package validation and package validation for `ang-Crosscutting.Application.Caching`, now that 3.0.0 exists. and bumped `PackageValidationBaselineVersion` from `2.1.0` to `3.0.0` after the major namespace release.
-
 ### Fixed
 
-- Startup MediatR contract validation no longer resolves handlers from the root DI provider or instantiates scoped dependencies; command/query and event handlers are validated from `IServiceCollection` descriptors.
 - Security headers and the correlation ID header are preserved on exception-handled responses (re-applied on response start and before completion) and cover short-circuited responses such as idempotency validation errors, rate limiter `429`, health checks and ProblemDetails errors.
 - `CustomExceptionHandler` now sets the HTTP response status code from the mapped `ProblemDetails`, so domain-neutral exceptions return their mapped status (for example `404` instead of `500`).
 - Middleware ordering keeps correlation, security headers and exception handling before routing/CORS/authentication/authorization, and idempotency, rate limiting and health checks after them; rate limiting runs after routing.
@@ -100,7 +114,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated the solution to .NET 10 and reorganized the codebase into modular NuGet packages published as `ang-Crosscutting.*`.
 - Decoupled application dispatch behind `ICommandBus`, `IQueryBus`, and `IEventBus` with MediatR as the internal engine.
 
-[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v2.1.0.0...HEAD
+[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v3.0.0.0...HEAD
+[3.0.0]: https://github.com/anavgil/Crosscutting/compare/v2.1.4.0...v3.0.0.0
+[2.1.4]: https://github.com/anavgil/Crosscutting/compare/v2.1.2.0...v2.1.4.0
+[2.1.2]: https://github.com/anavgil/Crosscutting/compare/v2.1.1.0...v2.1.2.0
+[2.1.1]: https://github.com/anavgil/Crosscutting/compare/v2.1.0.0...v2.1.1.0
 [2.1.0]: https://github.com/anavgil/Crosscutting/compare/v2.0.2.0...v2.1.0.0
 [2.0.2]: https://github.com/anavgil/Crosscutting/compare/v2.0.1.0...v2.0.2.0
 [2.0.1]: https://github.com/anavgil/Crosscutting/compare/v2.0.0.0...v2.0.1.0

@@ -1,9 +1,9 @@
-using Croscutting.Common.Configurations.Redis;
 using Crosscutting.Cache.Idempotency;
 using Crosscutting.Cache.Locking;
 using Crosscutting.Cache.Options;
 using Crosscutting.Cache.Services.Abstraction;
 using Crosscutting.Cache.Services.Implementation;
+using Crosscutting.Common.Configurations.Redis;
 using Crosscutting.Common.Idempotency;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;

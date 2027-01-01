@@ -1,7 +1,7 @@
-using Croscutting.Common.Configurations.Redis;
 using Crosscutting.Cache.DependencyInjection;
 using Crosscutting.Cache.Options;
 using Crosscutting.Cache.Services.Abstraction;
+using Crosscutting.Common.Configurations.Redis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;

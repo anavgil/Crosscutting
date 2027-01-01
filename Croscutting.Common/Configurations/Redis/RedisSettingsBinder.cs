@@ -1,4 +1,4 @@
-namespace Croscutting.Common.Configurations.Redis;
+namespace Crosscutting.Common.Configurations.Redis;
 
 public class RedisSettingsBinder
 {

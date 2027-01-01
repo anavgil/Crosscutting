@@ -1,9 +1,8 @@
-using Croscutting.Common.Configurations.Redis;
+using Crosscutting.Common.Configurations.Redis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 
 namespace Crosscutting.Common.Configurations.Redis;
-
 
 public class RedisOptionsSettingsSetup(IConfiguration configuration) : IConfigureOptions<RedisSettingsBinder>
 {
@@ -12,8 +11,6 @@ public class RedisOptionsSettingsSetup(IConfiguration configuration) : IConfigur
 
     public void Configure(RedisSettingsBinder options)
     {
-        _configuration
-        .GetSection(_sectionName)
-        .Bind(options);
+        _configuration.GetSection(_sectionName).Bind(options);
     }
 }

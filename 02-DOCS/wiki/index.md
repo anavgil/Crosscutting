@@ -22,7 +22,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 | [Domain Package](ftd/domain-package.md) | Publishes `ang-Crosscutting.Domain` as a pure domain package and moves `ConfigurationEntityBase<T>` to Persistence. | 2026-12-30 | — |
 | [Formatting Baseline and Git Attributes](ftd/formatting-baseline.md) | Cleans the `dotnet format` baseline, gates format verification in CI and adds `.gitattributes`. | 2026-12-30 | — |
 | [Idempotent Command Handling](ftd/idempotent-commands.md) | Adds opt-in HTTP `Idempotency-Key` handling with a cache-backed result store, tenant/user scoping and safe response replay. | 2026-12-31 | — |
-| [Redis Namespace Correction](ftd/namespace-redis-correction.md) | Removes the misspelled Croscutting Redis namespace and standardizes RedisSettingsBinder under Crosscutting.Common.Configurations.Redis. | 2027-01-01 | — |
+| [Redis Namespace Correction](ftd/namespace-redis-correction.md) | Adds the correctly namespaced RedisSettingsBinder while preserving the existing baseline-compatible Croscutting namespace. | 2027-01-01 | — |
 | [Asp.Versioning Patch Updates](ftd/asp-versioning-patch-updates.md) | Updates Asp.Versioning.Http and Asp.Versioning.Mvc.ApiExplorer to their latest patch-compatible releases. | 2026-12-31 | — |
 | [FluentResults Integration](ftd/fluent-results-integration.md) | Adds opt-in FluentResults validation and typed error/ProblemDetails mapping without changing existing application contracts. | 2026-12-31 | — |
 | [MediatR Validator Scoped Resolution](ftd/mediatr-validator-scoped-resolution.md) | Fixes startup validation of MediatR handlers so scoped dependencies are not resolved or instantiated from the root provider. | 2026-12-31 | — |

@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-01] maintenance | Enable package validation at 3.0.0
+- Re-enabled package validation globally and for Application.Caching.
+- Set PackageValidationBaselineVersion to 3.0.0 and verified all 8 packages.
+
 ## [2027-01-01] maintenance | Redis namespace correction
 - Removed the misspelled Redis namespace and moved RedisSettingsBinder/setup to Crosscutting.Common.Configurations.Redis.
 - Verified build, format and tests; package compatibility is intentionally broken.

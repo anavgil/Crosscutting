@@ -7,10 +7,13 @@ using Asp.Versioning;
 using Crosscutting.Api.DependencyInjection;
 using Crosscutting.Api.Endpoints;
 using Crosscutting.Api.Idempotency;
+using Crosscutting.Api.Identity;
 using Crosscutting.Api.Middlewares;
 using Crosscutting.Api.Options;
 using Crosscutting.Common.Configurations.Global;
+using Crosscutting.Common.Identity;
 using HealthChecks.ApplicationStatus.DependencyInjection;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -18,7 +21,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -75,6 +80,66 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<CorrelationIdOptions>, CorrelationIdOptionsValidator>();
         services.AddSingleton<IValidateOptions<IdempotencyOptions>, IdempotencyOptionsValidator>();
         services.TryAddSingleton<IIdempotencyScopeProvider, DefaultIdempotencyScopeProvider>();
+
+        var authenticationSection = configuration.GetSection(AuthenticationOptions.SectionName);
+        var authorizationSection = configuration.GetSection(AuthorizationOptions.SectionName);
+        var authenticationOptions = authenticationSection.Get<AuthenticationOptions>() ?? new AuthenticationOptions();
+        var authenticationEnabled = authenticationOptions.Enabled;
+        var authorizationEnabled = authorizationSection.GetValue<bool>("Enabled");
+
+        services
+            .AddOptions<AuthenticationOptions>()
+            .Bind(authenticationSection)
+            .ValidateOnStart();
+
+        services
+            .AddOptions<AuthorizationOptions>()
+            .Bind(authorizationSection)
+            .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<AuthenticationOptions>, AuthenticationOptionsValidator>();
+        services.AddSingleton<IValidateOptions<AuthenticationOptions>, IdentityStartupValidator>();
+        services.AddSingleton<IValidateOptions<AuthorizationOptions>, AuthorizationOptionsValidator>();
+
+        services.AddSingleton(new IdentityFeatureState(authenticationEnabled, authorizationEnabled));
+        services.AddHttpContextAccessor();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, IdentityStartupService>());
+
+        if (authenticationEnabled)
+        {
+            services.TryAddScoped<ICurrentUser, HttpContextCurrentUser>();
+            services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.Authority = authenticationOptions.Authority;
+                    options.Audience = authenticationOptions.Audience;
+                    options.RequireHttpsMetadata = authenticationOptions.RequireHttpsMetadata;
+                    options.MapInboundClaims = false;
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidIssuer = authenticationOptions.Authority,
+                        ValidateAudience = true,
+                        ValidAudience = authenticationOptions.Audience,
+                        ValidateIssuerSigningKey = true,
+                        ValidateLifetime = true,
+                        NameClaimType = authenticationOptions.NameClaimType,
+                        RoleClaimType = authenticationOptions.RoleClaimType
+                    };
+                });
+        }
+        else
+        {
+            services.TryAddScoped<ICurrentUser>(_ => AnonymousCurrentUser.Instance);
+            services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, AllowAnonymousAuthorizationMiddlewareResultHandler>();
+        }
+
+        services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<
+            Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
+            PermissionAuthorizationHandler>());
+        services.AddAuthorization();
         services.AddSingleton<IConfigureOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>, CorsPolicyConfigureOptions>();
 
         services.AddAntiforgery(options => { options.SuppressXFrameOptionsHeader = true; })

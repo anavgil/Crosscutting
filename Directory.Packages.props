@@ -12,6 +12,9 @@
     <PackageVersion Include="FluentResults" Version="4.0.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
 
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+
     <PackageVersion Include="KubernetesClient" Version="17.0.14" />
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
 

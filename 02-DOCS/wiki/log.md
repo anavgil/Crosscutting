@@ -1,5 +1,17 @@
 # Wiki Log
 
+## [2027-01-02] plan | Configurable authentication and authorization
+- Added technical plan with architecture, contracts, testing strategy, sequencing and risks.
+- Added 15 ordered TDD-shaped tasks with traces to AC1–AC12 and tier-1 risk forecasts.
+- Added analyze report: GATE PASS (0 critical/high, 1 medium, 2 low).
+- Labeled spec acceptance criteria `AC1`–`AC12` and marked the spec approved; medium finding resolved.
+- Resolved both low findings: plan testing strategy now composes a minimal real host (WebApplication + Kestrel loopback + HttpClient); duplicated stale-permission risk removed from plan and kept only in spec assumptions.
+- Recorded implementation decisions for config sections, policy convention and `ICurrentUser` placement.
+
+## [2027-01-02] spec | Configurable authentication and authorization
+- Drafted the ASDD spec for configuration-driven authentication and RBAC authorization.
+- Recorded approved toggle defaults, production guard and disabled-mode semantics.
+
 ## [2027-01-01] docs | Sync after 3.0.0
 - Updated README, AGENTS, CHANGELOG and roadmap for the 3.0.0 Redis namespace release and restored package validation.
 - Created: `wiki/ftd/docs-sync-3.0.md` and indexed it.

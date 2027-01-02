@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Configuration-driven JWT/OIDC authentication and claim-based RBAC in `ang-Crosscutting.Api`, enabled only via `Crosscutting:Authentication` and `Crosscutting:Authorization` sections (both disabled by default, Production disabled guard with `AllowDisabledInProduction` explicit opt-out, startup validation and warnings).
+- `UseCrosscuttingApiIdentity()` pipeline stage between `UseCrosscuttingApiEarly()` and `UseCrosscuttingApiLate(settings)`, with fail-fast check when authentication is enabled without that stage; `UseCrosscuttingApi(settings)` remains available as a compatibility wrapper.
+- Dynamic `permission:<name>` authorization policies with configurable permission claim type (default `permission`), roles/name claim type configuration, and authenticated-only behaviour when authorization is disabled while authentication is enabled.
+- `ICurrentUser` and `AnonymousCurrentUser` in `Crosscutting.Common.Identity`; `Crosscutting.Api` registers an HTTP claims implementation when authentication is enabled and the anonymous implementation otherwise.
+
 ### Changed
 
 - Re-enabled NuGet package validation for all published packages, including `ang-Crosscutting.Application.Caching`, and bumped `PackageValidationBaselineVersion` from `2.1.0` to `3.0.0` after publishing 3.0.0.

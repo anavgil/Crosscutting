@@ -567,10 +567,9 @@ app.UseCrosscuttingApiEarly();
 // CSP (report-only) and removal of Server / X-Powered-By headers.
 
 app.UseRouting();
-app.UseCors();           // CORS must run after routing and before authentication/authorization
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseAntiforgery();    // antiforgery services are registered by AddCrosscuttingApi
+app.UseCors();               // CORS must run after routing and before authentication/authorization
+app.UseCrosscuttingApiIdentity();
+app.UseAntiforgery();        // antiforgery services are registered by AddCrosscuttingApi
 
 app.UseCrosscuttingApiLate(settings);
 // idempotency, rate limiter (after UseRouting for endpoint-specific policies) and /health
@@ -578,7 +577,8 @@ app.UseCrosscuttingApiLate(settings);
 app.MapEndpoints();   // maps every registered IEndpoint (optionally into a RouteGroupBuilder)
 ```
 
-- `UseCrosscuttingApi(settings)` remains available for simple apps without CORS/authentication and is equivalent to calling `UseCrosscuttingApiEarly()` followed immediately by `UseCrosscuttingApiLate(settings)`. Use the split overloads whenever you insert `UseRouting`, `UseCors`, `UseAuthentication`, `UseAuthorization` or `UseAntiforgery` between them.
+- `UseCrosscuttingApiIdentity()` is the single pipeline stage for the configurable JWT/OIDC authentication and claim-based RBAC described below. It adds authentication middleware only when `Crosscutting:Authentication:Enabled=true` and always marks the pipeline for the `UseCrosscuttingApiLate` fail-fast check. Call it after routing/CORS and before antiforgery and the late stage.
+- `UseCrosscuttingApi(settings)` remains available for simple apps without CORS and is equivalent to calling `UseCrosscuttingApiEarly()`, `UseCrosscuttingApiIdentity()` and `UseCrosscuttingApiLate(settings)`. When authentication is enabled it also inserts `UseRouting()` before identity if the consumer did not split the pipeline.
 - Security headers and the correlation ID header are re-applied when the exception handler clears and rewrites the response, and are present on short-circuited responses (idempotency `400`/`409`/`503`/replay, rate limiter `429`, health checks and ProblemDetails errors).
 - `UseCrosscuttingApiEarly()` adds Serilog request logging only when the host configured Serilog (`UseCrosscuttingLogging()`/`UseSerilog(...)`); it never replaces the host `ILoggerFactory`.
 
@@ -591,6 +591,48 @@ app.MapEndpoints();   // maps every registered IEndpoint (optionally into a Rout
 - Reuses the active OpenTelemetry trace ID when no valid HTTP header is supplied.
 
 `AddCrosscuttingApi(configuration, settings)` binds `CorrelationIdOptions` from the `CorrelationIdOptions` configuration section and validates it on startup.
+
+#### Configurable authentication and authorization
+
+Both features are driven only by configuration; no code changes are needed per environment. They are **disabled by default**:
+
+```json
+{
+  "Crosscutting": {
+    "Authentication": {
+      "Enabled": false,
+      "Authority": "https://issuer.example.com",
+      "Audience": "orders-api",
+      "RequireHttpsMetadata": true,
+      "RoleClaimType": "role",
+      "NameClaimType": "name",
+      "AllowDisabledInProduction": false
+    },
+    "Authorization": {
+      "Enabled": false,
+      "PermissionClaimType": "permission"
+    }
+  }
+}
+```
+
+| Setting | Default | Rules |
+|---|---|---|
+| `Authentication:Enabled` | `false` | When `true`, `Authority` must be an absolute HTTP(S) URL and `Audience` must be non-empty; startup fails otherwise. |
+| `Authentication:AllowDisabledInProduction` | `false` | In Production, starting with authentication disabled fails fast unless this is explicitly `true`. |
+| `Authentication:RequireHttpsMetadata` | `true` | Keep `true` outside local development; OIDC metadata is fetched from `Authority`. |
+| `Authentication:RoleClaimType` / `NameClaimType` | `role` / `name` | Claim types used for roles and display name; blank values fail startup. |
+| `Authorization:Enabled` | `false` | Requires `Authentication:Enabled=true`; startup fails if authorization is enabled while authentication is disabled. |
+| `Authorization:PermissionClaimType` | `permission` | Claim type carrying permissions; blank values fail startup. |
+
+Runtime semantics:
+
+- **Disabled authentication**: `ICurrentUser` resolves to `AnonymousCurrentUser` (`IsAuthenticated=false`, null ids, empty roles/permissions). `[Authorize]` metadata never produces `401`/`403` because authorization uses a permissive result handler; protected handlers execute as anonymous. Non-Production starts with a warning listing the disabled capabilities.
+- **Authentication enabled, authorization disabled**: missing or invalid tokens return `401`; a valid token executes protected endpoints without RBAC permission checks, and `permission:<name>` policies only require an authenticated user. Anonymous calls to those endpoints still return `401`.
+- **Both enabled**: JwtBearer validates issuer, audience, signature and expiry using `Authority` metadata (`MapInboundClaims=false`). `[Authorize(Policy="permission:orders.read")]` returns `403` when the authenticated user lacks the claim and executes the handler when it is present. Standard `[Authorize]` and `[Authorize(Roles="admin")]` keep ASP.NET Core semantics using the configured `RoleClaimType`.
+- `UseCrosscuttingApiLate` throws an actionable `InvalidOperationException` at startup if authentication is enabled and `UseCrosscuttingApiIdentity()` was not called.
+- `ICurrentUser` (in `Crosscutting.Common.Identity`) exposes `IsAuthenticated`, `UserId`, `UserName`, `TenantId`, `Roles`, `Permissions`, `IsInRole` and `HasPermission`. It maps `sub`/`NameIdentifier`, configured `NameClaimType`/`name`, `tenant_id`/`tid`, configured role claim type and configured permission claim type. Auditing keeps `ICurrentUserProvider`; adapt it to `ICurrentUser` when you want the same claims there.
+- Idempotency keys continue to scope by `tenant_id`/`tid` and `NameIdentifier`/`sub`, so they vary by user and tenant once tokens are validated.
 
 #### Idempotent HTTP requests
 
@@ -610,9 +652,8 @@ builder.Services.AddCache(builder.Configuration); // registers IIdempotencyStore
 var settings = new GlobalSettings().SetIdempotency();
 app.UseCrosscuttingApiEarly();
 app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseCrosscuttingApiLate(settings); // idempotency runs after authentication so user/tenant claims are available
+app.UseCrosscuttingApiIdentity();      // JWT/OIDC authentication and RBAC middleware when enabled by configuration
+app.UseCrosscuttingApiLate(settings);  // idempotency runs after authentication so user/tenant claims are available
 app.MapEndpoints();
 ```
 

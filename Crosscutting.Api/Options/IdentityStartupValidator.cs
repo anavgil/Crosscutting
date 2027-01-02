@@ -6,18 +6,8 @@ namespace Crosscutting.Api.Options;
 /// <summary>
 /// Validates cross-option rules between authentication and authorization.
 /// </summary>
-public sealed class IdentityStartupValidator : IValidateOptions<AuthenticationOptions>
+public sealed class IdentityStartupValidator(IConfiguration configuration) : IValidateOptions<AuthenticationOptions>
 {
-    private readonly IConfiguration configuration;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="IdentityStartupValidator"/> class.
-    /// </summary>
-    public IdentityStartupValidator(IConfiguration configuration)
-    {
-        this.configuration = configuration;
-    }
-
     /// <inheritdoc />
     public ValidateOptionsResult Validate(string? name, AuthenticationOptions options)
     {

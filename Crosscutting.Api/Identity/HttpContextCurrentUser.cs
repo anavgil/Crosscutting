@@ -9,22 +9,11 @@ namespace Crosscutting.Api.Identity;
 /// <summary>
 /// Resolves the current user from the validated <see cref="HttpContext.User"/> principal.
 /// </summary>
-internal sealed class HttpContextCurrentUser : ICurrentUser
+internal sealed class HttpContextCurrentUser(
+    IHttpContextAccessor httpContextAccessor,
+    IOptions<AuthenticationOptions> authenticationOptions,
+    IOptions<AuthorizationOptions> authorizationOptions) : ICurrentUser
 {
-    private readonly IHttpContextAccessor httpContextAccessor;
-    private readonly IOptions<AuthenticationOptions> authenticationOptions;
-    private readonly IOptions<AuthorizationOptions> authorizationOptions;
-
-    public HttpContextCurrentUser(
-        IHttpContextAccessor httpContextAccessor,
-        IOptions<AuthenticationOptions> authenticationOptions,
-        IOptions<AuthorizationOptions> authorizationOptions)
-    {
-        this.httpContextAccessor = httpContextAccessor;
-        this.authenticationOptions = authenticationOptions;
-        this.authorizationOptions = authorizationOptions;
-    }
-
     public bool IsAuthenticated => GetPrincipal() is not null;
 
     public string? UserId => FindClaimValue(ClaimTypes.NameIdentifier, "sub");

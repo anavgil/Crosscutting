@@ -8,22 +8,11 @@ namespace Crosscutting.Api.Identity;
 /// <summary>
 /// Logs a startup warning when authentication or authorization is disabled.
 /// </summary>
-internal sealed class IdentityStartupService : IHostedService
+internal sealed class IdentityStartupService(
+    IOptions<AuthenticationOptions> authenticationOptions,
+    IOptions<AuthorizationOptions> authorizationOptions,
+    ILogger<IdentityStartupService> logger) : IHostedService
 {
-    private readonly IOptions<AuthenticationOptions> authenticationOptions;
-    private readonly IOptions<AuthorizationOptions> authorizationOptions;
-    private readonly ILogger<IdentityStartupService> logger;
-
-    public IdentityStartupService(
-        IOptions<AuthenticationOptions> authenticationOptions,
-        IOptions<AuthorizationOptions> authorizationOptions,
-        ILogger<IdentityStartupService> logger)
-    {
-        this.authenticationOptions = authenticationOptions;
-        this.authorizationOptions = authorizationOptions;
-        this.logger = logger;
-    }
-
     public Task StartAsync(CancellationToken cancellationToken)
     {
         var disabled = new List<string>();

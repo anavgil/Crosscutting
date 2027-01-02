@@ -4,15 +4,9 @@ namespace Crosscutting.Api.Identity;
 /// Holds the raw identity feature flags resolved from configuration at registration time.
 /// Middleware decisions use these flags while option validation runs at host startup.
 /// </summary>
-internal sealed class IdentityFeatureState
+internal sealed class IdentityFeatureState(bool authenticationEnabled, bool authorizationEnabled)
 {
-    public IdentityFeatureState(bool authenticationEnabled, bool authorizationEnabled)
-    {
-        AuthenticationEnabled = authenticationEnabled;
-        AuthorizationEnabled = authorizationEnabled;
-    }
+    public bool AuthenticationEnabled { get; } = authenticationEnabled;
 
-    public bool AuthenticationEnabled { get; }
-
-    public bool AuthorizationEnabled { get; }
+    public bool AuthorizationEnabled { get; } = authorizationEnabled;
 }

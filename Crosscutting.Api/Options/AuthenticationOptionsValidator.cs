@@ -6,18 +6,8 @@ namespace Crosscutting.Api.Options;
 /// <summary>
 /// Validates <see cref="AuthenticationOptions"/>.
 /// </summary>
-public sealed class AuthenticationOptionsValidator : IValidateOptions<AuthenticationOptions>
+public sealed class AuthenticationOptionsValidator(IServiceProvider services) : IValidateOptions<AuthenticationOptions>
 {
-    private readonly IServiceProvider services;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AuthenticationOptionsValidator"/> class.
-    /// </summary>
-    public AuthenticationOptionsValidator(IServiceProvider services)
-    {
-        this.services = services;
-    }
-
     /// <inheritdoc />
     public ValidateOptionsResult Validate(string? name, AuthenticationOptions options)
     {

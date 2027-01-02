@@ -28,6 +28,7 @@
 ## Editor configuration
 
 - `.editorconfig` is the shared C#/project formatting source of truth; `.gitattributes` enforces LF and text handling.
+- New classes must use a primary constructor whenever the language supports it; do not add an explicit constructor plus backing fields when a primary constructor can express the same dependencies.
 - `if` and `else` statements must always use braces, even for single statements; do not write braceless `if`/`else` blocks in new or modified code.
 - The formatting baseline is clean: `dotnet format Crosscutting.slnx --verify-no-changes --no-restore` must pass and runs in `ci.yml`.
 - Fix formatting with `dotnet format Crosscutting.slnx` before pushing; do not reintroduce UTF-8 BOMs.

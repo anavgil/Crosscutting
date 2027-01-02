@@ -529,20 +529,16 @@ public sealed class ApiIdentityPipelineTests
             .First();
     }
 
-    private sealed class IdentityTestHost : IAsyncDisposable
+    private sealed class IdentityTestHost(
+        WebApplication app,
+        List<string> warningMessages,
+        EndpointCallCounter calls) : IAsyncDisposable
     {
-        public IdentityTestHost(WebApplication app, List<string> warningMessages, EndpointCallCounter calls)
-        {
-            App = app;
-            WarningMessages = warningMessages;
-            Calls = calls;
-        }
+        public WebApplication App { get; } = app;
 
-        public WebApplication App { get; }
+        public List<string> WarningMessages { get; } = warningMessages;
 
-        public List<string> WarningMessages { get; }
-
-        public EndpointCallCounter Calls { get; }
+        public EndpointCallCounter Calls { get; } = calls;
 
         public HttpClient Client { get; set; } = null!;
 
@@ -607,15 +603,8 @@ public sealed class ApiIdentityPipelineTests
         string[] Roles,
         string[] Permissions);
 
-    private sealed class WarningLoggerProvider : ILoggerProvider
+    private sealed class WarningLoggerProvider(List<string> messages) : ILoggerProvider
     {
-        private readonly List<string> messages;
-
-        public WarningLoggerProvider(List<string> messages)
-        {
-            this.messages = messages;
-        }
-
         public ILogger CreateLogger(string categoryName)
         {
             return new WarningLogger(messages);
@@ -625,15 +614,8 @@ public sealed class ApiIdentityPipelineTests
         {
         }
 
-        private sealed class WarningLogger : ILogger
+        private sealed class WarningLogger(List<string> messages) : ILogger
         {
-            private readonly List<string> messages;
-
-            public WarningLogger(List<string> messages)
-            {
-                this.messages = messages;
-            }
-
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull
             {
                 return null;

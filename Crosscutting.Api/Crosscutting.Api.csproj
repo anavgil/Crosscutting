@@ -18,6 +18,9 @@
     <PackageReference Include="AspNetCore.HealthChecks.ApplicationStatus" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
     <PackageReference Include="FluentResults" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- Override de transitivo vulnerable (NU1903): JwtBearer -> Microsoft.IdentityModel.* arrastra Microsoft.Bcl.Cryptography 10.0.2 -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <!-- Overrides de transitivos vulnerables (NU1902/NU1903): KubeClient <17.0.14 (CVE-2025-9708) y YamlDotNet <18.1.2 (CVE-2026-142212); HealthChecks.UI 9.0.0 arrastra 15.0.1/16.3.0 -->
     <PackageReference Include="KubernetesClient" />
     <PackageReference Include="YamlDotNet" />

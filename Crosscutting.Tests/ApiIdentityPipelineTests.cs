@@ -1,9 +1,13 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text.Json;
+using System.Security.Claims;
+using System.Text;
 using Crosscutting.Api.DependencyInjection;
 using Crosscutting.Common.Configurations.Global;
+using Crosscutting.Common.Idempotency;
 using Crosscutting.Common.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -13,6 +17,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Crosscutting.Tests;
 
@@ -112,6 +119,191 @@ public sealed class ApiIdentityPipelineTests
         StringAssert.Contains(exception.Message, "UseCrosscuttingApiIdentity");
     }
 
+    [TestMethod]
+    public async Task Authentication_enabled_rejects_missing_malformed_and_wrongly_signed_tokens()
+    {
+        await using var host = await StartHostAsync(
+            EnabledAuthenticationConfiguration(),
+            configureServices: services => ConfigureTestJwt(services));
+
+        var missing = await host.Client.GetAsync("/protected");
+        var malformedRequest = new HttpRequestMessage(HttpMethod.Get, "/protected");
+        malformedRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "not-a-token");
+        var malformed = await host.Client.SendAsync(malformedRequest);
+        var wrongKeyRequest = new HttpRequestMessage(HttpMethod.Get, "/protected");
+        wrongKeyRequest.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            CreateToken([new Claim("sub", "user-123")], new string('x', 40)));
+        var wrongKey = await host.Client.SendAsync(wrongKeyRequest);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, missing.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, malformed.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, wrongKey.StatusCode);
+        Assert.AreEqual(0, host.Calls.ProtectedCalls);
+    }
+
+    [TestMethod]
+    public async Task Authentication_enabled_accepts_valid_token_and_populates_current_user()
+    {
+        await using var host = await StartHostAsync(
+            EnabledAuthenticationConfiguration(),
+            configureServices: services => ConfigureTestJwt(services));
+        var token = CreateToken(
+        [
+            new Claim("sub", "user-123"),
+            new Claim("name", "Alice"),
+            new Claim("tenant_id", "tenant-9"),
+            new Claim("role", "admin"),
+            new Claim("permission", "orders.read")
+        ]);
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, "/me", token);
+
+        var response = await host.Client.SendAsync(request);
+        var currentUser = await response.Content.ReadFromJsonAsync<CurrentUserResponse>();
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.IsNotNull(currentUser);
+        Assert.IsTrue(currentUser.IsAuthenticated);
+        Assert.AreEqual("user-123", currentUser.UserId);
+        Assert.AreEqual("Alice", currentUser.UserName);
+        Assert.AreEqual("tenant-9", currentUser.TenantId);
+        CollectionAssert.Contains(currentUser.Roles, "admin");
+        CollectionAssert.Contains(currentUser.Permissions, "orders.read");
+    }
+
+    [TestMethod]
+    public async Task Authentication_enabled_uses_configured_role_and_name_claim_types()
+    {
+        var configuration = EnabledAuthenticationConfiguration();
+        configuration["Crosscutting:Authentication:RoleClaimType"] = "roles";
+        configuration["Crosscutting:Authentication:NameClaimType"] = "preferred_username";
+        await using var host = await StartHostAsync(
+            configuration,
+            configureServices: services => ConfigureTestJwt(services, nameClaimType: "preferred_username", roleClaimType: "roles"));
+        var token = CreateToken(
+        [
+            new Claim("sub", "user-7"),
+            new Claim("preferred_username", "Bob"),
+            new Claim("roles", "operator"),
+            new Claim("permission", "orders.write")
+        ]);
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, "/me", token);
+
+        var response = await host.Client.SendAsync(request);
+        var currentUser = await response.Content.ReadFromJsonAsync<CurrentUserResponse>();
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.IsNotNull(currentUser);
+        Assert.AreEqual("user-7", currentUser.UserId);
+        Assert.AreEqual("Bob", currentUser.UserName);
+        CollectionAssert.Contains(currentUser.Roles, "operator");
+    }
+
+    [TestMethod]
+    public async Task Authentication_enabled_executes_protected_endpoint_before_idempotency_scope()
+    {
+        var store = new RecordingIdempotencyStore();
+        var settings = new GlobalSettings().SetIdempotency();
+        await using var host = await StartHostAsync(
+            EnabledAuthenticationConfiguration(),
+            configureServices: services =>
+            {
+                ConfigureTestJwt(services);
+                services.AddSingleton<IIdempotencyStore>(store);
+            },
+            settings: settings);
+        var aliceToken = CreateToken(
+        [
+            new Claim("sub", "alice"),
+            new Claim("tenant_id", "tenant-a")
+        ]);
+        var bobToken = CreateToken(
+        [
+            new Claim("sub", "bob"),
+            new Claim("tenant_id", "tenant-a")
+        ]);
+        using var alice = CreateAuthorizedRequest(HttpMethod.Post, "/orders", aliceToken);
+        alice.Headers.Add("Idempotency-Key", "same-key");
+        alice.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+        using var bob = CreateAuthorizedRequest(HttpMethod.Post, "/orders", bobToken);
+        bob.Headers.Add("Idempotency-Key", "same-key");
+        bob.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+
+        var aliceResponse = await host.Client.SendAsync(alice);
+        var bobResponse = await host.Client.SendAsync(bob);
+
+        Assert.AreEqual(HttpStatusCode.OK, aliceResponse.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, bobResponse.StatusCode);
+        Assert.AreEqual(2, host.Calls.OrdersCalls);
+        Assert.AreEqual(2, store.Keys.Count);
+        Assert.AreNotEqual(store.Keys[0], store.Keys[1]);
+    }
+
+    private const string TestIssuer = "https://issuer.test";
+    private const string TestAudience = "orders-api";
+    private const string TestSigningKey = "crosscutting-tests-signing-key-0123456789";
+
+    private static Dictionary<string, string?> EnabledAuthenticationConfiguration()
+    {
+        return new Dictionary<string, string?>
+        {
+            ["Crosscutting:Authentication:Enabled"] = "true",
+            ["Crosscutting:Authentication:Authority"] = TestIssuer,
+            ["Crosscutting:Authentication:Audience"] = TestAudience
+        };
+    }
+
+    private static void ConfigureTestJwt(
+        IServiceCollection services,
+        string nameClaimType = "name",
+        string roleClaimType = "role")
+    {
+        services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
+        {
+            options.Authority = null;
+            options.ConfigurationManager = null;
+            options.RequireHttpsMetadata = false;
+            options.MapInboundClaims = false;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = TestIssuer,
+                ValidateAudience = true,
+                ValidAudience = TestAudience,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(TestSigningKey)),
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero,
+                NameClaimType = nameClaimType,
+                RoleClaimType = roleClaimType
+            };
+        });
+    }
+
+    private static string CreateToken(IEnumerable<Claim> claims, string signingKey = TestSigningKey)
+    {
+        var handler = new JsonWebTokenHandler();
+        var descriptor = new SecurityTokenDescriptor
+        {
+            Issuer = TestIssuer,
+            Audience = TestAudience,
+            Subject = new ClaimsIdentity(claims),
+            Expires = DateTime.UtcNow.AddMinutes(5),
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+                SecurityAlgorithms.HmacSha256)
+        };
+
+        return handler.CreateToken(descriptor);
+    }
+
+    private static HttpRequestMessage CreateAuthorizedRequest(HttpMethod method, string path, string token)
+    {
+        var request = new HttpRequestMessage(method, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return request;
+    }
+
     private static async Task<IdentityTestHost> StartHostAsync(
         Dictionary<string, string?>? configuration = null,
         string environmentName = "Development",
@@ -173,6 +365,11 @@ public sealed class ApiIdentityPipelineTests
             counter.ProtectedCalls++;
             return Results.Text("protected");
         }).RequireAuthorization();
+        app.MapPost("/orders", (EndpointCallCounter counter) =>
+        {
+            counter.OrdersCalls++;
+            return Results.Text("order");
+        }).RequireAuthorization();
         app.MapGet("/me", (ICurrentUser currentUser) => Results.Json(new CurrentUserResponse(
             currentUser.IsAuthenticated,
             currentUser.UserId,
@@ -230,6 +427,34 @@ public sealed class ApiIdentityPipelineTests
     private sealed class EndpointCallCounter
     {
         public int ProtectedCalls { get; set; }
+
+        public int OrdersCalls { get; set; }
+    }
+
+    private sealed class RecordingIdempotencyStore : IIdempotencyStore
+    {
+        public List<string> Keys { get; } = [];
+
+        public ValueTask<IdempotencyBeginResult> TryBeginAsync(
+            string key,
+            string requestFingerprint,
+            TimeSpan timeToLive,
+            CancellationToken ct = default)
+        {
+            Keys.Add(key);
+            return ValueTask.FromResult(IdempotencyBeginResult.Acquired);
+        }
+
+        public ValueTask CompleteAsync(
+            string key,
+            string requestFingerprint,
+            IdempotencyResponseSnapshot response,
+            TimeSpan timeToLive,
+            CancellationToken ct = default)
+            => ValueTask.CompletedTask;
+
+        public ValueTask AbortAsync(string key, CancellationToken ct = default)
+            => ValueTask.CompletedTask;
     }
 
     private sealed record CurrentUserResponse(

@@ -4,6 +4,7 @@
 - Added technical plan with architecture, contracts, testing strategy, sequencing and risks.
 - Added 15 ordered TDD-shaped tasks with traces to AC1–AC12 and tier-1 risk forecasts.
 - Added analyze report: GATE PASS (0 critical/high, 1 medium, 2 low).
+- Labeled spec acceptance criteria `AC1`–`AC12` and marked the spec approved; medium finding resolved.
 - Recorded implementation decisions for config sections, policy convention and `ICurrentUser` placement.
 
 ## [2027-01-02] spec | Configurable authentication and authorization

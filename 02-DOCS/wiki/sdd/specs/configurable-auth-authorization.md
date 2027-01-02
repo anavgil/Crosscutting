@@ -6,7 +6,7 @@ tags: [sdd, spec, auth, security]
 timestamp: 2027-01-02T00:00:00Z
 topic: sdd
 slug: configurable-auth-authorization
-status: draft
+status: approved
 branch: spec/configurable-auth-authorization
 ---
 
@@ -86,18 +86,18 @@ Automated tests compose a minimal host in each configuration state and assert st
 
 ## Acceptance criteria
 
-- Given no authentication or authorization configuration, When the host starts outside Production, Then both are disabled, a warning is logged, and the current user is anonymous.
-- Given authentication and authorization disabled in Production without explicit opt-out, When the host starts, Then startup fails and no request is served.
-- Given disabled in Production with explicit opt-out, When the host starts, Then startup succeeds and a warning is logged.
-- Given authentication enabled with missing or invalid required settings, When the host starts, Then startup fails before serving requests.
-- Given authorization enabled while authentication is disabled, When the host starts, Then startup fails with an actionable configuration error.
-- Given authentication enabled, When a protected endpoint is called without a token or with an invalid token, Then the response is `401` and the handler is not executed.
-- Given authentication enabled, When a protected endpoint is called with a valid token, Then the handler executes and the current user exposes the expected identity/tenant claims.
-- Given authorization enabled, When a valid token lacks the required role/permission, Then the response is `403` and the handler is not executed.
-- Given authorization enabled, When a valid token has the required role/permission, Then the handler executes and returns its normal response.
-- Given authentication disabled, When a request hits a protected endpoint, Then the handler executes as anonymous without authentication `401`/`403` responses.
-- Given authentication enabled and authorization disabled, When a protected endpoint is called anonymously, Then it returns `401`; when called with a valid token, the handler executes without RBAC permission checks.
-- Given the repository gates, When Release build, format verification, tests and package validation run, Then all pass with 0 warnings/0 errors and no suppression file.
+- **AC1** — Given no authentication or authorization configuration, When the host starts outside Production, Then both are disabled, a warning is logged, and the current user is anonymous.
+- **AC2** — Given authentication and authorization disabled in Production without explicit opt-out, When the host starts, Then startup fails and no request is served.
+- **AC3** — Given disabled in Production with explicit opt-out, When the host starts, Then startup succeeds and a warning is logged.
+- **AC4** — Given authentication enabled with missing or invalid required settings, When the host starts, Then startup fails before serving requests.
+- **AC5** — Given authorization enabled while authentication is disabled, When the host starts, Then startup fails with an actionable configuration error.
+- **AC6** — Given authentication enabled, When a protected endpoint is called without a token or with an invalid token, Then the response is `401` and the handler is not executed.
+- **AC7** — Given authentication enabled, When a protected endpoint is called with a valid token, Then the handler executes and the current user exposes the expected identity/tenant claims.
+- **AC8** — Given authorization enabled, When a valid token lacks the required role/permission, Then the response is `403` and the handler is not executed.
+- **AC9** — Given authorization enabled, When a valid token has the required role/permission, Then the handler executes and returns its normal response.
+- **AC10** — Given authentication disabled, When a request hits a protected endpoint, Then the handler executes as anonymous without authentication `401`/`403` responses.
+- **AC11** — Given authentication enabled and authorization disabled, When a protected endpoint is called anonymously, Then it returns `401`; when called with a valid token, the handler executes without RBAC permission checks.
+- **AC12** — Given the repository gates, When Release build, format verification, tests and package validation run, Then all pass with 0 warnings/0 errors and no suppression file.
 
 ## Points to clarify
 

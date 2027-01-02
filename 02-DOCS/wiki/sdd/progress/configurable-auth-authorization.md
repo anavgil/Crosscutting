@@ -105,3 +105,8 @@ Append-only implementation ledger for `configurable-auth-authorization`.
 - notes: converted new identity classes and test helpers to primary constructors; added the primary-constructor rule to `AGENTS.md` and `csharp_style_prefer_primary_constructors` to `.editorconfig`.
 - files: identity implementation/test files, `AGENTS.md`, `.editorconfig`
 - controls: build ✅ (Release 0 warnings / 0 errors), format ✅, tests ✅ (166 passed, 2 Redis inconclusive)
+
+## Docs closure — 2027-01-02
+- status: complete
+- notes: marked spec and plan completed, added implementation entry to `wiki/log.md`, indexed progress and decisions in `wiki/index.md`, updated README feature/package/runtime summaries and AGENTS middleware wording, and recorded implementation hardening decisions.
+- controls: docs consistent with merged behavior ✅

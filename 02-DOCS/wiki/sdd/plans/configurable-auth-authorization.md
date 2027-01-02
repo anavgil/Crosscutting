@@ -6,12 +6,12 @@ tags: [sdd, plan, auth, security]
 timestamp: 2027-01-02T00:00:00Z
 topic: sdd
 slug: configurable-auth-authorization
-status: draft
+status: completed
 ---
 
 # Plan — Configurable Authentication and Authorization
 
-> Spec: [../specs/configurable-auth-authorization.md](../specs/configurable-auth-authorization.md) · Constitution: [../constitution.md](../constitution.md) · Status: draft
+> Spec: [../specs/configurable-auth-authorization.md](../specs/configurable-auth-authorization.md) · Constitution: [../constitution.md](../constitution.md) · Status: completed
 > Last updated: 2027-01-02
 
 ## 0. Global Constraints

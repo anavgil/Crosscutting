@@ -1,5 +1,10 @@
 # Wiki Log
 
+## [2027-01-02] feature | Configurable authentication and authorization
+- Implemented configuration-driven JWT/OIDC authentication and claim-based RBAC in `Crosscutting.Api` plus `ICurrentUser`/`AnonymousCurrentUser` in `Crosscutting.Common`.
+- Completed T001–T015, options validation, Production guard, `UseCrosscuttingApiIdentity()` stage, `permission:<name>` policies, minimal-host tests, documentation and progress ledger; merged PR #68 (`e7dfb27`).
+- Verified Release build 0 warnings / 0 errors, format gate, 166 tests (2 Redis Docker tests inconclusive), vulnerability scan and package smoke `3.1.0` against baseline `3.0.0`.
+
 ## [2027-01-02] plan | Configurable authentication and authorization
 - Added technical plan with architecture, contracts, testing strategy, sequencing and risks.
 - Added 15 ordered TDD-shaped tasks with traces to AC1–AC12 and tier-1 risk forecasts.

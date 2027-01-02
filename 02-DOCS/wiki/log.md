@@ -1,5 +1,10 @@
 # Wiki Log
 
+## [2027-01-02] maintenance | Release v3.1.0.0 published
+- Published: NuGet `3.1.0` for all eight packages (`v3.1.0.0` tag).
+- Updated: `PackageValidationBaselineVersion` to `3.1.0` and closed `wiki/ftd/release-v3.1.0.0.md`.
+- Verified: all 8 tag-triggered workflows succeeded and NuGet serves `3.1.0` for every package ID.
+
 ## [2027-01-02] release | Release v3.1.0.0 preparation
 - Created `wiki/ftd/release-v3.1.0.0.md` and indexed it.
 - Updated `CHANGELOG.md`: moved `[Unreleased]` to `[3.1.0] - 2027-01-02` and opened a fresh empty `[Unreleased]` section.

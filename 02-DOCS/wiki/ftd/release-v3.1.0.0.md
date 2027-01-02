@@ -2,10 +2,12 @@
 type: ftd
 title: Release v3.1.0.0
 description: Prepares and publishes minor release v3.1.0.0 (NuGet 3.1.0) for the eight ang-Crosscutting packages with configurable authentication and authorization.
-status: in-progress
+status: done
 lane: ftd
 author: Alberto Navarro Gil
 branch: release/v3.1.0.0
+merged: 2027-01-02
+merged_by: Alberto Navarro Gil
 ---
 
 # Release v3.1.0.0
@@ -33,11 +35,11 @@ Publish a minor release of the eight `ang-Crosscutting.*` packages with configur
 - [x] `CHANGELOG.md` prepared for `3.1.0`.
 - [x] FTD created in `02-DOCS/wiki/ftd/release-v3.1.0.0.md`.
 - [x] Local gates pass with version `3.1.0.0`.
-- [ ] Release PR merged.
-- [ ] Tag `v3.1.0.0` created and pushed on `main`.
-- [ ] Eight release workflows succeed.
-- [ ] NuGet `3.1.0` confirmed for all eight packages.
-- [ ] Post-release PR bumps `PackageValidationBaselineVersion` to `3.1.0` and closes the release record.
+- [x] Release PR merged.
+- [x] Tag `v3.1.0.0` created and pushed on `main`.
+- [x] Eight release workflows succeed.
+- [x] NuGet `3.1.0` confirmed for all eight packages.
+- [x] Post-release PR bumps `PackageValidationBaselineVersion` to `3.1.0` and closes the release record.
 
 ## Evidence
 
@@ -46,6 +48,10 @@ Publish a minor release of the eight `ang-Crosscutting.*` packages with configur
 - Tests: 166 passed, 2 Redis container tests inconclusive locally without Docker.
 - Vulnerability audit: all 9 projects report no vulnerable packages.
 - Pack with `-p:Version=3.1.0.0`: all 8 packages created as NuGet `3.1.0` and passed package validation against baseline `3.0.0`; nuspec versions confirmed `3.1.0` for all eight package IDs.
+- Release PR #70 merged into `main` at `abb30ff`; annotated tag `v3.1.0.0` created and pushed.
+- All 8 tag-triggered workflows (`Crosscutting-Common`, `Crosscutting-Application`, `Crosscutting-Api`, `Crosscutting-Cache`, `Crosscutting-Persistence`, `Crosscutting-Persistence-Abstractions`, `Crosscutting-Domain`, `Crosscutting-Application-Caching`) completed with `success`.
+- NuGet flat-container confirmed `3.1.0` for all eight package IDs.
+- Post-release baseline bump (`PackageValidationBaselineVersion=3.1.0`): restore/build/format/tests/pack validated against the published `3.1.0` baseline.
 
 ## Next step
-Open and merge the release PR from `release/v3.1.0.0`.
+Release complete.

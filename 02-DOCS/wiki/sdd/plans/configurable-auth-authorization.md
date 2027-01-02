@@ -171,35 +171,35 @@ IdentityStartupService.StartAsync -> logs warning "Authentication and/or authori
 
 ## 5. Testing strategy
 
-All tests run offline in `Crosscutting.Tests` (MSTest). Integration tests compose the real middleware pipeline with `ApplicationBuilder` and set `HttpContext.SetEndpoint(new Endpoint(..., new EndpointMetadataCollection(new AuthorizeAttribute { Policy = ... }), ...))`; real JwtBearer is used with a locally generated RSA/HMAC token and `PostConfigure<JwtBearerOptions>` replacing OIDC metadata retrieval with an in-memory signing key. No network/TestHost package required.
+All tests run offline in `Crosscutting.Tests` (MSTest). Integration tests compose a minimal real host per configuration state using `WebApplication.CreateBuilder` + Kestrel bound to loopback ephemeral port (`http://127.0.0.1:0`), register `AddCrosscuttingApi` and the split pipeline (`UseCrosscuttingApiEarly` → `UseRouting` → `UseCrosscuttingApiIdentity` → `UseCrosscuttingApiLate`) plus minimal endpoints with `RequireAuthorization(...)`, call `await app.StartAsync()`, send real HTTP requests through `HttpClient`, and assert startup exceptions, warning logs and HTTP status codes. This matches the spec's minimal-host evidence without adding a TestHost package or external network dependency. Real JwtBearer validates a locally generated RSA/HMAC token; `PostConfigure<JwtBearerOptions>` replaces OIDC metadata retrieval with a static in-memory signing key/issuer/audience.
 
 | Acceptance criterion | Level | Asserts | Fakes / mocks |
 | --- | --- | --- | --- |
-| AC1 (no config non-Production) | unit + integration | options default false; startup warning logged; `ICurrentUser` anonymous; protected handler executes | in-memory config; test `IHostEnvironment` NonProduction; recording logger sink |
-| AC2 (Production disabled fail) | unit + integration | host/pipeline startup fails with actionable validation error | test `IHostEnvironment` Production; in-memory config |
-| AC3 (Production opt-out) | unit + integration | startup succeeds; warning logged | test Production env; `AllowDisabledInProduction=true` |
+| AC1 (no config non-Production) | unit + minimal-host integration | options default false; host starts; startup warning logged; `ICurrentUser` anonymous; protected endpoint returns 200/executes | in-memory config; NonProduction environment; recording logger sink |
+| AC2 (Production disabled fail) | unit + minimal-host integration | `StartAsync()` throws actionable validation error before serving; no handler call | Production environment; in-memory config |
+| AC3 (Production opt-out) | unit + minimal-host integration | host starts; warning logged; HTTP request succeeds | Production env; `AllowDisabledInProduction=true` |
 | AC4 (auth enabled invalid config) | unit | missing/blank Authority, invalid URL, blank Audience each fail validation | in-memory config |
 | AC5 (authz enabled without auth) | unit | validation fails with actionable message | in-memory config |
-| AC6 (auth enabled 401) | integration | no token and malformed/invalid signature token → `401`; handler call count 0 | locally signed token/test key; no token validation network |
-| AC7 (auth enabled valid token) | integration | valid token executes handler; `ICurrentUser` exposes sub/name/tenant/roles/permissions; idempotency scope varies by user/tenant | static test signing key injected via `PostConfigure<JwtBearerOptions>` |
-| AC8 (RBAC 403) | integration | valid token without required `permission` claim → `403`; handler not called; role-only mismatch also `403` where role policy used | static test token |
-| AC9 (RBAC allowed) | integration | valid token with required permission → handler executes and returns normal response; multiple roles/permissions evaluated deterministically | static test token |
-| AC10 (auth disabled bypass) | integration | protected endpoint executes without token; no `401`/`403`; `ICurrentUser` anonymous | in-memory config non-Production |
-| AC11 (auth enabled + authz disabled) | integration | anonymous → `401`; valid token without permissions executes handler (no RBAC 403) | static test token |
+| AC6 (auth enabled 401) | minimal-host integration | HTTP call with no token and malformed/invalid signature token → `401`; endpoint handler call count 0 | locally signed token/test key; no token validation network |
+| AC7 (auth enabled valid token) | minimal-host integration | HTTP call with valid token executes endpoint; `ICurrentUser` exposes sub/name/tenant/roles/permissions; idempotency scope varies by user/tenant | static test signing key injected via `PostConfigure<JwtBearerOptions>` |
+| AC8 (RBAC 403) | minimal-host integration | HTTP call with valid token lacking required `permission` claim → `403`; handler not called; role-only mismatch also `403` where role policy used | static test token |
+| AC9 (RBAC allowed) | minimal-host integration | HTTP call with valid token and required permission → handler executes and returns normal response; multiple roles/permissions evaluated deterministically | static test token |
+| AC10 (auth disabled bypass) | minimal-host integration | protected endpoint returns 200 without token; no `401`/`403`; `ICurrentUser` anonymous | in-memory config non-Production |
+| AC11 (auth enabled + authz disabled) | minimal-host integration | anonymous HTTP call → `401`; valid token without permissions executes endpoint (no RBAC 403) | static test token |
 | AC12 (repo gates) | build/CI | Release build 0/0; format verify exit 0; tests green; package validation unchanged; pack smoke of Api | local CLI commands |
 
-- E2E line: in-process HTTP pipeline tests are the highest level; no external OIDC provider is contacted. Real dependencies kept: JwtBearer token validation, ASP.NET Core authorization middleware, options validation, DI composition.
-- What MUST be real: `UseAuthentication`/`UseAuthorization`, JwtBearer token validation (with test signing key but real validation code), MSTest host/startup validation path.
-- Fake only configuration values, `IHostEnvironment`, logger sink and signing keys; never fake `ICurrentUser` in pipeline tests except dedicated unit tests.
+- E2E line: minimal `WebApplication` + Kestrel loopback HTTP tests are the highest level; no external OIDC provider or network is contacted. Real dependencies kept: Kestrel/HTTP, JwtBearer token validation, ASP.NET Core routing/authorization middleware, options validation, DI composition.
+- What MUST be real: full minimal host startup/stop, `UseAuthentication`/`UseAuthorization`, JwtBearer token validation (with test signing key but real validation code), endpoint authorization metadata, options validation through `ValidateOnStart`.
+- Fake only configuration values, environment choice via test configuration, logger sink and signing keys; never fake `ICurrentUser` in host integration tests except dedicated unit tests.
 
 ## 6. Sequencing & dependencies
 
 1. Add `Microsoft.AspNetCore.Authentication.JwtBearer` `10.0.16` to central package management and `Crosscutting.Api` — depends on: none — serial.
 2. Define `ICurrentUser` + anonymous implementation in Common with unit tests — depends on: none — serial (same tests project file as other tasks, so not `[P]` if touching shared test files; keep new test files disjoint but project shared).
 3. Implement options classes, validators, cross-option/Production guard and startup warning service with unit tests — depends on: #1 — serial.
-4. Wire `AddCrosscuttingApi` registration for disabled + enabled modes, `UseCrosscuttingApiIdentity`, marker check and compatibility wrapper with disabled-mode integration tests — depends on: #2, #3 — serial.
-5. Wire JwtBearer authentication pipeline and `HttpContextCurrentUser` with enabled-mode integration tests (401/200/current user/idempotency scope) — depends on: #4 — serial.
-6. Implement permission policy provider/handler and authorization enabled/disabled behaviour with RBAC integration tests — depends on: #5 — serial.
+4. Wire `AddCrosscuttingApi` registration for disabled + enabled modes, `UseCrosscuttingApiIdentity`, marker check and compatibility wrapper with disabled-mode minimal-host tests — depends on: #2, #3 — serial.
+5. Wire JwtBearer authentication pipeline and `HttpContextCurrentUser` with enabled-mode minimal-host tests (401/200/current user/idempotency scope) — depends on: #4 — serial.
+6. Implement permission policy provider/handler and authorization enabled/disabled behaviour with RBAC minimal-host tests — depends on: #5 — serial.
 7. Update README, AGENTS, CHANGELOG and decision/spec wiki records; run pack smoke and final gates — depends on: #6 — serial.
 
 - Parallel candidates: none marked `[P]` because all tasks share `Crosscutting.Tests` project state and sequential dependencies dominate.
@@ -215,12 +215,11 @@ All tests run offline in `Crosscutting.Tests` (MSTest). Integration tests compos
 | JwtBearer attempts OIDC metadata network access in tests or misconfigures issuer validation | Default `Authority` configuration triggers metadata fetch | Flaky/offline tests or weak validation | Tests override `JwtBearerOptions` via `PostConfigure` with static signing key/issuer/audience and disabled metadata manager; production path requires `Authority` and `RequireHttpsMetadata=true` |
 | Production guard depends on missing `IHostEnvironment` in test/consumer DI | Standalone `ServiceCollection` without host environment | Guard bypassed or false failure | Production check resolves host environment explicitly; tests register test environment; absent environment treated as Production (fail-safe) |
 | Role claim mapping differs across token shapes (`role` vs `roles` vs ClaimTypes.Role) | Provider tokens use different claim names | Valid tokens get `403` or roles not exposed | Configurable `RoleClaimType`/`NameClaimType`; `ICurrentUser.IsInRole` and `ClaimsPrincipal` role evaluation use configured claim type; tests cover raw JWT claims and mapped claims |
-| Permission evaluation trusts stale token claims | Permissions change after token issuance | Revoked permission remains valid until expiry | Explicitly accepted initial limitation in spec assumptions; documented in README; external permission lookup deferred |
 | Package addition introduces vulnerability warning or package-validation failure | New package version/transitives | NU1902/NU1903 or baseline break | Pin `10.0.16` on platform line; run `dotnet build -c Release` + `dotnet list package --vulnerable --include-transitive`; package validation stays on with no suppression |
 
 **Open decisions**
 
-- None blocking. Deferred by spec: Microsoft Identity/Entra-specific integration, local ASP.NET Core Identity accounts, token issuance/login/refresh, external permission store and admin UI.
+- None blocking. Deferred by spec: Microsoft Identity/Entra-specific integration, local ASP.NET Core Identity accounts, token issuance/login/refresh, external permission store and admin UI. The accepted token-carried permission staleness limitation lives only in spec §Points to clarify, not duplicated here.
 
 ## Tasks
 <!-- generated by tasks on 2027-01-02; IDs are stable, do not renumber -->
@@ -232,11 +231,11 @@ All tests run offline in `Crosscutting.Tests` (MSTest). Integration tests compos
 | T003 |  | Implement `ICurrentUser` and `AnonymousCurrentUser` in `Croscutting.Common/Identity/` | T002 tests green; `dotnet build Crosscutting.slnx -c Release` 0 warnings/0 errors | T002 | AC7, AC10 | 1 |
 | T004 |  | Write failing unit tests for authentication/authorization options validators and startup warning | validation tests fail for missing/blank/invalid Authority/Audience, authz-without-auth, Production disabled guard, opt-out, and warning emission | T003 | AC1, AC2, AC3, AC4, AC5 | 1 |
 | T005 |  | Implement `AuthenticationOptions`, `AuthorizationOptions`, validators and `IdentityStartupService` | T004 tests green; startup warning contains disabled capability names and no secret values | T004 | AC1, AC2, AC3, AC4, AC5 | 1 |
-| T006 |  | Write failing integration tests for disabled identity mode in the pipeline | tests fail: no-config non-Production executes protected handler as anonymous with warning; Production fails without opt-out; Production opt-out starts with warning | T005 | AC1, AC2, AC3, AC10 | 1 |
+| T006 |  | Write failing minimal-host tests for disabled identity mode | tests fail: no-config non-Production host starts, logs warning and protected HTTP call executes anonymously; Production `StartAsync` fails without opt-out; Production opt-out starts with warning and 200 response | T005 | AC1, AC2, AC3, AC10 | 1 |
 | T007 |  | Implement disabled-mode registration, `UseCrosscuttingApiIdentity`, marker check and compatibility wrapper | T006 tests green; `UseCrosscuttingApiLate` throws actionable `InvalidOperationException` when auth enabled without identity stage | T006 | AC1, AC2, AC3, AC10 | 1 |
-| T008 |  | Write failing integration tests for enabled authentication (401/valid token/current user/idempotency scope) | tests fail: missing/invalid token → 401 with handler count 0; valid token executes handler; `ICurrentUser` exposes sub/name/tenant/roles/permissions; idempotency scope varies by user/tenant | T007 | AC6, AC7 | 1 |
+| T008 |  | Write failing minimal-host tests for enabled authentication (401/valid token/current user/idempotency scope) | tests fail: HTTP call with missing/invalid token → 401 with endpoint handler count 0; valid token executes endpoint; `ICurrentUser` exposes sub/name/tenant/roles/permissions; idempotency scope varies by user/tenant | T007 | AC6, AC7 | 1 |
 | T009 |  | Implement JwtBearer wiring, `HttpContextCurrentUser` and enabled-mode identity pipeline | T008 tests green; valid JwtBearer configured with strict issuer/audience/signature validation and configurable claim types | T008 | AC6, AC7, AC11 | 1 |
-| T010 |  | Write failing integration tests for RBAC permission policies and auth-enabled/authz-disabled behaviour | tests fail: missing permission → 403 handler not called; granted permission → handler executes; auth enabled + authz disabled: anonymous 401 and valid token executes without permission claims | T009 | AC8, AC9, AC11 | 1 |
+| T010 |  | Write failing minimal-host tests for RBAC permission policies and auth-enabled/authz-disabled behaviour | tests fail: HTTP call missing permission → 403 handler not called; granted permission → 200 handler executes; auth enabled + authz disabled: anonymous 401 and valid token executes endpoint without permission claims | T009 | AC8, AC9, AC11 | 1 |
 | T011 |  | Implement `PermissionRequirement`, `PermissionAuthorizationHandler`, `PermissionPolicyProvider` and authorization wiring | T010 tests green; deterministic evaluation with multiple role/permission claims | T010 | AC8, AC9, AC11 | 1 |
 | T012 |  | Add pack smoke check for Api package and verify dependency metadata | `dotnet pack Crosscutting.Api/Crosscutting.Api.csproj -c Release -o /tmp/opencode/api-pack` produces `ang-Crosscutting.Api.*.nupkg` whose nuspec lists `Microsoft.AspNetCore.Authentication.JwtBearer`; package validation passes | T011 | AC12 | 1 |
 | T013 |  | Update consumer and contributor documentation | README documents config sections/defaults/Production guard/claim types/policies/disabled semantics/`ICurrentUser`; AGENTS records identity rules; CHANGELOG `[Unreleased]` entry added; `git diff --check` exits 0 | T011 | AC12 | 1 |

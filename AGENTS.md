@@ -21,7 +21,7 @@
 
 - Shared project/package properties live in root `Directory.Build.props`; `LICENSE`/`README.md` pack items for packable projects live in `Directory.Build.targets`. Do not duplicate `TargetFramework`/`Nullable`/`ImplicitUsings`/repository metadata in `.csproj`.
 - `TreatWarningsAsErrors=true` is global; keep the solution at 0 warnings and 0 errors.
-- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=3.0.0`. Bump the baseline after publishing a new release once that version exists on NuGet. All eight published packages — including `Crosscutting.Domain` and `Crosscutting.Application.Caching` — use the shared baseline with validation enabled; do not add a compatibility suppression file.
+- `EnablePackageValidation` compares against the NuGet baseline `PackageValidationBaselineVersion=3.1.0`. Bump the baseline after publishing a new release once that version exists on NuGet. All eight published packages — including `Crosscutting.Domain` and `Crosscutting.Application.Caching` — use the shared baseline with validation enabled; do not add a compatibility suppression file.
 - Release workflows compute `Version` before build and pass the same `-p:Version=...` to both build and pack (`--no-build`), so the assembly version inside the `.nupkg` matches the package version. Do not override only `PackageVersion` at pack time.
 - `Crosscutting.Tests` must stay `IsPackable=false`; `Crosscutting.Domain` and `Crosscutting.Application.Caching` are published packages.
 

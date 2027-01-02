@@ -695,7 +695,7 @@ dotnet build Crosscutting.slnx -c Release   # required before publishing
 The `Crosscutting.Tests` project uses MSTest plus EF InMemory. Redis container tests use Testcontainers and run on GitHub Ubuntu runners; local runs skip/inconclusive that test when Docker is unavailable.
 
 - `ci.yml` validates pull requests with Release build, `dotnet format --verify-no-changes`, tests plus coverage report, vulnerable-package audit, and package validation.
-- Package validation compares against the published NuGet baseline `3.0.0` for all eight published packages, including `ang-Crosscutting.Application.Caching`.
+- Package validation compares against the published NuGet baseline `3.1.0` for all eight published packages, including `ang-Crosscutting.Application.Caching`.
 - Eight GitHub Actions workflows (`.github/workflows/`) build one project each on pushes to `main` that touch the project directory or its dependencies (`dotnet-version: 10.0.x`).
 - Packages are published to NuGet **only from tags `v*`**: the version comes from the tag, and publishing uses **Trusted Publishing (OIDC)** — the job requests `id-token: write` and `NuGet/login@v1` exchanges the GitHub OIDC token for a short-lived API key (1 h, single use). Requires a Trusted Publishing policy on nuget.org per workflow file, plus the `NUGET_USER` secret (nuget.org profile name, not email). No long-lived API keys are stored.
 

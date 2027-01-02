@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-02] spec | Configurable authentication and authorization
+- Drafted the ASDD spec for configuration-driven authentication and RBAC authorization.
+- Recorded approved toggle defaults, production guard and disabled-mode semantics.
+
 ## [2027-01-01] docs | Sync after 3.0.0
 - Updated README, AGENTS, CHANGELOG and roadmap for the 3.0.0 Redis namespace release and restored package validation.
 - Created: `wiki/ftd/docs-sync-3.0.md` and indexed it.

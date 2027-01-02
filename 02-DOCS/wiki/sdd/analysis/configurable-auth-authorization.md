@@ -16,7 +16,7 @@ status: complete
 
 ## Verdict
 
-**GATE: PASS** — 0 CRITICAL, 0 HIGH, 0 MEDIUM, 2 LOW. (Finding #1 resolved on 2027-01-02: spec acceptance criteria now carry explicit `AC1`–`AC12` labels.)
+**GATE: PASS** — 0 CRITICAL, 0 HIGH, 0 MEDIUM, 0 LOW. (Findings #1–#3 resolved on 2027-01-02: spec acceptance criteria carry explicit `AC1`–`AC12` labels; plan testing strategy now uses a minimal real host; duplicated stale-permission risk removed from plan, keeping the spec assumption as canonical.)
 
 ## Coverage map
 
@@ -44,13 +44,12 @@ Acceptance criteria are the 12 bullets in spec §Acceptance in order (referred t
 | # | Severity | Type | Artifact A (loc) | Artifact B (loc) | Conflict | Resolve in |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | RESOLVED | Ambiguity | Spec §Acceptance (bullets now labeled `AC1`–`AC12`) | Plan §1/§5 and Tasks Trace column (`AC1`–`AC12`) | Acceptance criteria are now explicitly labeled in the spec, so trace IDs map directly without counting bullets. | Resolved 2027-01-02 |
-| 2 | LOW | Ambiguity | Plan §5 Testing strategy (in-process `ApplicationBuilder` + manual `SetEndpoint`) | Spec §How it proves it ("compose a minimal host") | Plan tests compose the middleware pipeline on `ApplicationBuilder` rather than a full HTTP host; this still exercises real middleware/DI/startup validators but is not a socket-level host test. | `plan` (accepted as the offline integration level; startup validation tests use host/options validation path) |
-| 3 | LOW | Duplication | Spec §Points to clarify (typed assumptions) | Plan §7 Risks (stale token permissions row) | The accepted limitation (token-carried permission claims may be stale until refresh) appears in both spec assumptions and plan risks; wording differs slightly but is consistent. | `plan`/`clarify` (note existing; no conflict) |
+| 2 | RESOLVED | Ambiguity | Plan §5 Testing strategy (now minimal `WebApplication` + Kestrel loopback host) | Spec §How it proves it ("compose a minimal host") | Plan now composes a minimal real host per configuration state, starts/stops it, and asserts startup exceptions, warning logs and HTTP status codes over loopback HTTP. | Resolved 2027-01-02 |
+| 3 | RESOLVED | Duplication | Spec §Points to clarify (typed assumptions) | Plan §7 Risks | Plan risk row removed; the token-carried permission staleness limitation now lives only in the spec assumption (plan only references ownership, no duplicated risk text). | Resolved 2027-01-02 |
 
-### Why remaining LOW findings matter at implement time
+### Resolved findings note
 
-- Finding #2: pipeline-level tests will not detect transport/HTTP hosting issues; risk is low because the consumed packages are library extensions and startup validation is tested through the options/host path.
-- Finding #3: no action needed; keep both statements consistent when documenting the deferred external permission store.
+- All three findings are resolved before implementation. The plan now requires minimal-host HTTP tests (with startup/validation tests using the same host path) and keeps the stale-permission limitation exclusively in the spec assumptions.
 
 ## Recommended routing
 

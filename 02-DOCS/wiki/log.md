@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-02] release | Release v3.1.0.0 preparation
+- Created `wiki/ftd/release-v3.1.0.0.md` and indexed it.
+- Updated `CHANGELOG.md`: moved `[Unreleased]` to `[3.1.0] - 2027-01-02` and opened a fresh empty `[Unreleased]` section.
+
 ## [2027-01-02] feature | Configurable authentication and authorization
 - Implemented configuration-driven JWT/OIDC authentication and claim-based RBAC in `Crosscutting.Api` plus `ICurrentUser`/`AnonymousCurrentUser` in `Crosscutting.Common`.
 - Completed T001–T015, options validation, Production guard, `UseCrosscuttingApiIdentity()` stage, `permission:<name>` policies, minimal-host tests, documentation and progress ledger; merged PR #68 (`e7dfb27`).

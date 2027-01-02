@@ -6,6 +6,7 @@ Feature-driven development records: intent, scope, checklist, evidence and outco
 
 | Article | Summary | Updated | Score |
 |---------|---------|---------|-------|
+| [Release v3.1.0.0](ftd/release-v3.1.0.0.md) | Prepares and publishes minor release v3.1.0.0 (NuGet 3.1.0) for the eight `ang-Crosscutting.*` packages with configurable authentication and authorization. | 2027-01-02 | — |
 | [Documentation Sync after 3.0.0](ftd/docs-sync-3.0.md) | Aligns README, AGENTS, CHANGELOG and roadmap with the 3.0.0 release and restored package validation. | 2027-01-01 | — |
 | [Aggregate Root and Domain Events](ftd/aggregate-root-domain-events.md) | Adds `AggregateRoot<TKey>` and `IDomainEvent` to `ang-Crosscutting.Domain`. | 2026-12-30 | — |
 | [API Conventions for Paging, Filtering and Responses](ftd/api-conventions.md) | Adds paging validation, query parsing and response envelope conventions on existing Application types. | 2026-12-31 | — |

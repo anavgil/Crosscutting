@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2027-01-02
+
 ### Added
 
 - Configuration-driven JWT/OIDC authentication and claim-based RBAC in `ang-Crosscutting.Api`, enabled only via `Crosscutting:Authentication` and `Crosscutting:Authorization` sections (both disabled by default, Production disabled guard with `AllowDisabledInProduction` explicit opt-out, startup validation and warnings).
@@ -121,7 +123,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated the solution to .NET 10 and reorganized the codebase into modular NuGet packages published as `ang-Crosscutting.*`.
 - Decoupled application dispatch behind `ICommandBus`, `IQueryBus`, and `IEventBus` with MediatR as the internal engine.
 
-[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v3.0.0.0...HEAD
+[Unreleased]: https://github.com/anavgil/Crosscutting/compare/v3.1.0.0...HEAD
+[3.1.0]: https://github.com/anavgil/Crosscutting/compare/v3.0.0.0...v3.1.0.0
 [3.0.0]: https://github.com/anavgil/Crosscutting/compare/v2.1.4.0...v3.0.0.0
 [2.1.4]: https://github.com/anavgil/Crosscutting/compare/v2.1.2.0...v2.1.4.0
 [2.1.2]: https://github.com/anavgil/Crosscutting/compare/v2.1.1.0...v2.1.2.0

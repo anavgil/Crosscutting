@@ -8,6 +8,7 @@ using Crosscutting.Common.Configurations.Global;
 using Crosscutting.Common.Idempotency;
 using Crosscutting.Common.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -239,6 +240,126 @@ public sealed class ApiIdentityPipelineTests
         Assert.AreNotEqual(store.Keys[0], store.Keys[1]);
     }
 
+    [TestMethod]
+    public async Task Authorization_enabled_returns_403_without_required_permission_or_role()
+    {
+        await using var host = await StartHostAsync(
+            EnabledAuthorizationConfiguration(),
+            configureServices: services => ConfigureTestJwt(services));
+        var noPermissionToken = CreateToken(
+        [
+            new Claim("sub", "user-1"),
+            new Claim("role", "viewer"),
+            new Claim("permission", "orders.write")
+        ]);
+        var noAdminRoleToken = CreateToken(
+        [
+            new Claim("sub", "user-2"),
+            new Claim("role", "viewer")
+        ]);
+        using var permissionRequest = CreateAuthorizedRequest(HttpMethod.Get, "/permission", noPermissionToken);
+        using var roleRequest = CreateAuthorizedRequest(HttpMethod.Get, "/role", noAdminRoleToken);
+
+        var permissionResponse = await host.Client.SendAsync(permissionRequest);
+        var roleResponse = await host.Client.SendAsync(roleRequest);
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, permissionResponse.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, roleResponse.StatusCode);
+        Assert.AreEqual(0, host.Calls.PermissionCalls);
+        Assert.AreEqual(0, host.Calls.RoleCalls);
+    }
+
+    [TestMethod]
+    public async Task Authorization_enabled_allows_token_with_required_permission_and_role()
+    {
+        await using var host = await StartHostAsync(
+            EnabledAuthorizationConfiguration(),
+            configureServices: services => ConfigureTestJwt(services));
+        var token = CreateToken(
+        [
+            new Claim("sub", "user-3"),
+            new Claim("role", "operator"),
+            new Claim("role", "admin"),
+            new Claim("permission", "orders.write"),
+            new Claim("permission", "orders.read"),
+            new Claim("permission", "orders.read")
+        ]);
+        using var permissionRequest = CreateAuthorizedRequest(HttpMethod.Get, "/permission", token);
+        using var roleRequest = CreateAuthorizedRequest(HttpMethod.Get, "/role", token);
+        using var meRequest = CreateAuthorizedRequest(HttpMethod.Get, "/me", token);
+
+        var permissionResponse = await host.Client.SendAsync(permissionRequest);
+        var roleResponse = await host.Client.SendAsync(roleRequest);
+        var meResponse = await host.Client.SendAsync(meRequest);
+        var currentUser = await meResponse.Content.ReadFromJsonAsync<CurrentUserResponse>();
+
+        Assert.AreEqual(HttpStatusCode.OK, permissionResponse.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, roleResponse.StatusCode);
+        Assert.AreEqual("permission", await permissionResponse.Content.ReadAsStringAsync());
+        Assert.AreEqual("role", await roleResponse.Content.ReadAsStringAsync());
+        Assert.AreEqual(1, host.Calls.PermissionCalls);
+        Assert.AreEqual(1, host.Calls.RoleCalls);
+        Assert.IsNotNull(currentUser);
+        CollectionAssert.AreEqual(new[] { "admin", "operator" }, currentUser.Roles);
+        CollectionAssert.AreEqual(new[] { "orders.read", "orders.write" }, currentUser.Permissions);
+    }
+
+    [TestMethod]
+    public async Task Authentication_enabled_with_authorization_disabled_requires_token_but_skips_rbac()
+    {
+        await using var host = await StartHostAsync(
+            EnabledAuthenticationConfiguration(),
+            configureServices: services => ConfigureTestJwt(services));
+        var tokenWithoutPermissions = CreateToken(
+        [
+            new Claim("sub", "user-4")
+        ]);
+        var anonymous = await host.Client.GetAsync("/permission");
+        using var request = CreateAuthorizedRequest(HttpMethod.Get, "/permission", tokenWithoutPermissions);
+
+        var response = await host.Client.SendAsync(request);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual(1, host.Calls.PermissionCalls);
+    }
+
+    [TestMethod]
+    public async Task Authorization_enabled_without_authentication_fails_startup()
+    {
+        await using var host = BuildHost(new Dictionary<string, string?>
+        {
+            ["Crosscutting:Authorization:Enabled"] = "true"
+        });
+        Exception? thrown = null;
+
+        try
+        {
+            await host.App.StartAsync();
+        }
+        catch (Exception exception)
+        {
+            thrown = exception;
+        }
+
+        Assert.IsNotNull(thrown);
+        StringAssert.Contains(thrown.ToString(), "Authorization requires authentication");
+    }
+
+    [TestMethod]
+    public async Task Disabled_identity_executes_permission_and_role_protected_endpoints_as_anonymous()
+    {
+        await using var host = await StartHostAsync();
+
+        var permissionResponse = await host.Client.GetAsync("/permission");
+        var roleResponse = await host.Client.GetAsync("/role");
+
+        Assert.AreEqual(HttpStatusCode.OK, permissionResponse.StatusCode);
+        Assert.AreEqual(HttpStatusCode.OK, roleResponse.StatusCode);
+        Assert.AreEqual(1, host.Calls.PermissionCalls);
+        Assert.AreEqual(1, host.Calls.RoleCalls);
+    }
+
     private const string TestIssuer = "https://issuer.test";
     private const string TestAudience = "orders-api";
     private const string TestSigningKey = "crosscutting-tests-signing-key-0123456789";
@@ -251,6 +372,13 @@ public sealed class ApiIdentityPipelineTests
             ["Crosscutting:Authentication:Authority"] = TestIssuer,
             ["Crosscutting:Authentication:Audience"] = TestAudience
         };
+    }
+
+    private static Dictionary<string, string?> EnabledAuthorizationConfiguration()
+    {
+        var configuration = EnabledAuthenticationConfiguration();
+        configuration["Crosscutting:Authorization:Enabled"] = "true";
+        return configuration;
     }
 
     private static void ConfigureTestJwt(
@@ -370,6 +498,16 @@ public sealed class ApiIdentityPipelineTests
             counter.OrdersCalls++;
             return Results.Text("order");
         }).RequireAuthorization();
+        app.MapGet("/permission", (EndpointCallCounter counter) =>
+        {
+            counter.PermissionCalls++;
+            return Results.Text("permission");
+        }).RequireAuthorization("permission:orders.read");
+        app.MapGet("/role", (EndpointCallCounter counter) =>
+        {
+            counter.RoleCalls++;
+            return Results.Text("role");
+        }).RequireAuthorization(new AuthorizeAttribute { Roles = "admin" });
         app.MapGet("/me", (ICurrentUser currentUser) => Results.Json(new CurrentUserResponse(
             currentUser.IsAuthenticated,
             currentUser.UserId,
@@ -429,6 +567,10 @@ public sealed class ApiIdentityPipelineTests
         public int ProtectedCalls { get; set; }
 
         public int OrdersCalls { get; set; }
+
+        public int PermissionCalls { get; set; }
+
+        public int RoleCalls { get; set; }
     }
 
     private sealed class RecordingIdempotencyStore : IIdempotencyStore

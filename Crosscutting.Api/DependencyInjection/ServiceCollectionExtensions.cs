@@ -135,6 +135,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, AllowAnonymousAuthorizationMiddlewareResultHandler>();
         }
 
+        services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<
+            Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
+            PermissionAuthorizationHandler>());
         services.AddAuthorization();
         services.AddSingleton<IConfigureOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>, CorsPolicyConfigureOptions>();
 

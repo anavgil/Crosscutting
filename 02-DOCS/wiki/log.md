@@ -1,5 +1,11 @@
 # Wiki Log
 
+## [2027-01-02] plan | Configurable authentication and authorization
+- Added technical plan with architecture, contracts, testing strategy, sequencing and risks.
+- Added 15 ordered TDD-shaped tasks with traces to AC1–AC12 and tier-1 risk forecasts.
+- Added analyze report: GATE PASS (0 critical/high, 1 medium, 2 low).
+- Recorded implementation decisions for config sections, policy convention and `ICurrentUser` placement.
+
 ## [2027-01-02] spec | Configurable authentication and authorization
 - Drafted the ASDD spec for configuration-driven authentication and RBAC authorization.
 - Recorded approved toggle defaults, production guard and disabled-mode semantics.

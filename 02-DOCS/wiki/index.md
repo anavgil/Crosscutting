@@ -64,6 +64,8 @@ Spec-driven development artifacts: constitution, specs, plans and task checklist
 |---------|---------|---------|-------|
 | [Crosscutting — Constitution](sdd/constitution.md) | Ratified non-negotiable architecture, security, platform and delivery rules. | 2026-12-29 | — |
 | [Spec: Configurable Authentication and Authorization](sdd/specs/configurable-auth-authorization.md) | Configuration-driven authentication and RBAC authorization with safe defaults and fail-fast validation. | 2027-01-02 | — |
+| [Plan: Configurable Authentication and Authorization](sdd/plans/configurable-auth-authorization.md) | Technical plan and task list for config-driven JWT authentication and claim-based RBAC authorization. | 2027-01-02 | — |
+| [Analysis: Configurable Authentication and Authorization](sdd/analysis/configurable-auth-authorization.md) | Pre-implementation consistency gate across constitution, spec, plan and tasks (PASS). | 2027-01-02 | — |
 | [Spec: P1 Audit Remediation](sdd/spec-p1-audit.md) | Problem and goals for configurable CORS/security headers, OTel validation and removing EF8 lineage. | 2026-12-29 | — |
 | [Plan: P1 Audit Remediation](sdd/plan-p1-audit.md) | Implementation plan for CORS, security headers, OTel validator and dependency cleanup. | 2026-12-29 | — |
 | [Tasks: P1 Audit Remediation](sdd/tasks-p1-audit.md) | Checklist of P1 remediation tasks and completion state. | 2026-12-29 | — |

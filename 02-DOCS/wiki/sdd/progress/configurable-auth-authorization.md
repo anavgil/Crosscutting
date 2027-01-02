@@ -99,3 +99,9 @@ Append-only implementation ledger for `configurable-auth-authorization`.
 - status: complete
 - controls: build ✅ (Release 0 warnings / 0 errors), format ✅ (`--verify-no-changes`), tests ✅ (166 passed, 2 Redis inconclusive), vulnerability scan ✅ (no vulnerable packages), pack smoke ✅ (Api 3.1.0 with package validation against 3.0.0, no suppression file)
 - traceability: AC1–AC12 covered by unit/minimal-host tests, docs and package gate.
+
+## Cleanup — 2027-01-02
+- status: complete
+- notes: converted new identity classes and test helpers to primary constructors; added the primary-constructor rule to `AGENTS.md` and `csharp_style_prefer_primary_constructors` to `.editorconfig`.
+- files: identity implementation/test files, `AGENTS.md`, `.editorconfig`
+- controls: build ✅ (Release 0 warnings / 0 errors), format ✅, tests ✅ (166 passed, 2 Redis inconclusive)

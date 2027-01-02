@@ -2,7 +2,7 @@
 
 Shared crosscutting concerns for the `ang-*` services, as a set of **.NET 10** class libraries (`net10.0`, migrated from .NET 8 in December 2026):
 
-- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, configurable security headers, explicit CORS origins, antiforgery, rate limiting, health checks (`/health`), API versioning (Asp.Versioning), idempotent mutating requests (`Idempotency-Key`) and OpenTelemetry traces/metrics exported to an OTLP collector.
+- **API pipeline** — Serilog request logging, exception handling + ProblemDetails, configurable security headers, explicit CORS origins, configuration-driven JWT/OIDC authentication and claim-based RBAC (`permission:<name>` policies, `ICurrentUser`), antiforgery, rate limiting, health checks (`/health`), API versioning (Asp.Versioning), idempotent mutating requests (`Idempotency-Key`) and OpenTelemetry traces/metrics exported to an OTLP collector.
 - **Application pipeline** — MediatR with validation, logging and transactional pipeline behaviors, optional query caching (`ang-Crosscutting.Application.Caching`), FluentValidation and Mapster wired through DI.
 - **Persistence** — generic repository, unit of work and specification pattern on top of Entity Framework Core.
 - **Cache** — `ICacheService` over StackExchange.Redis, with an in-memory fallback.
@@ -20,11 +20,11 @@ Published from this repository (package id = `ang-<assembly>`):
 
 | Package | Project | Contents |
 |---|---|---|
-| `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, exceptions and idempotency contracts |
+| `ang-Crosscutting.Common` | `Croscutting.Common/` | Configuration binders, `GlobalSettings`, exceptions, `ICurrentUser` and idempotency contracts |
 | `ang-Crosscutting.Domain` | `Crosscutting.Domain/` | Identity-based entity base and domain primitives (no EF Core dependency) |
 | `ang-Crosscutting.Application` | `Crosscutting.Base/` | MediatR behaviors, FluentValidation, Mapster, API messages/DTOs |
 | `ang-Crosscutting.Application.Caching` | `Crosscutting.Application.Caching/` | Optional query caching and cache invalidation pipeline behaviors |
-| `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, middlewares, endpoints, observability |
+| `ang-Crosscutting.Api` | `Crosscutting.Api/` | Service/host registration, configurable authentication/authorization, middlewares, endpoints, observability |
 | `ang-Crosscutting.Persistence` | `Crosscutting.Persistence/` | Repository, unit of work, specifications, pagination |
 | `ang-Crosscutting.Persistence.Abstractions` | `Crosscutting.Persistence.Abstractions/` | Interfaces for the above |
 | `ang-Crosscutting.Cache` | `Crosscutting.Cache/` | Hybrid Cache (`GetOrCreateAsync`, Set/Get/Remove, Redis or in-memory L2) and cache-backed idempotency store |
@@ -34,7 +34,7 @@ Published from this repository (package id = `ang-<assembly>`):
 ## Requirements
 
 - .NET 10 SDK to build; consumers target `net10.0`.
-- Optional at runtime: Redis (if `RedisSettingsBinder.UseRedis = true`) and an OpenTelemetry collector on gRPC `:4317` (if `UseOpenTelemetry`).
+- Optional at runtime: Redis (if `RedisSettingsBinder.UseRedis = true`), an OpenTelemetry collector on gRPC `:4317` (if `UseOpenTelemetry`) and a JWT/OIDC issuer (if `Crosscutting:Authentication:Enabled = true`).
 - Referencing `ang-Crosscutting.Api` pulls in the ASP.NET Core shared framework via an explicit `FrameworkReference`.
 
 ## Usage

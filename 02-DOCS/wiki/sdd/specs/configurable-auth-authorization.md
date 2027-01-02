@@ -6,13 +6,13 @@ tags: [sdd, spec, auth, security]
 timestamp: 2027-01-02T00:00:00Z
 topic: sdd
 slug: configurable-auth-authorization
-status: approved
+status: completed
 branch: spec/configurable-auth-authorization
 ---
 
 # Spec — Configurable Authentication and Authorization
 
-> Slug: `configurable-auth-authorization` · Status: draft · Created: 2027-01-02
+> Slug: `configurable-auth-authorization` · Status: completed · Created: 2027-01-02
 > Inherits: [constitution](../constitution.md)
 
 ## Problem & why
